@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import Login from './components/Login'
+import Navbar from './components/Navbar';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -9,14 +10,15 @@ function App() {
       setLoggedIn(true);
     }
     else {
-      alert("Invalid Password")
+      setLoggedIn(false);
     }
   }
   return (
     <>
       {loggedIn ?
-        <h1 className='text-5xl flex justify-center '>Welcome to <span className='text-amber-600 ml-4'>Abroad</span><span className='text-indigo-600'>Checker</span></h1>
-        
+        <>
+          <Navbar handleLogin={handleLogin}></Navbar>
+        </>
         :
         <Login handleLogin={handleLogin}></Login>
       }
