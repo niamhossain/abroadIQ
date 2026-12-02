@@ -1,10 +1,14 @@
 import { useState } from "react";
 
-const Login = () => {
+const Login = ({ handleLogin }) => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const handleLogin = () => {
-        console.log(email, password);
+    const onLogin = () => {
+        handleLogin(email, password);
+    }
+    const autoFill = () => {
+        setEmail("123@gmail.com")
+        setPassword("password")
     }
     return (
         <div className="min-h-screen flex items-center justify-center">
@@ -18,7 +22,8 @@ const Login = () => {
                 <label className="label">Password</label>
                 <input type="password" className="input" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
-                <button className="btn btn-neutral mt-4" onClick={handleLogin}>Login</button>
+                <button className="btn btn-neutral mt-4" onClick={onLogin}>Login</button>
+                <button className="btn btn-neutral mt-4" onClick={autoFill}>AutoFill</button>
             </fieldset>
         </div>
     );
