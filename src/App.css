@@ -1,9 +1,10 @@
 @import "tailwindcss";
-@plugin "daisyui"{
-  themes: cupcake --default, forest --prefersdark;
+
+@plugin "daisyui" {
+  themes: forest --default, emerald;
 }
 
-body{
-    font-family: "Roboto Slab", serif;
+body {
+  font-family: "Roboto Slab", serif;
   font-style: normal;
 }
