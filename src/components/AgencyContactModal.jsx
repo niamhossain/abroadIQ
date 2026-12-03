@@ -1,16 +1,13 @@
 import { createPortal } from 'react-dom'
 import { useLang } from '../context/LanguageContext'
-import { COUNTRIES, toBanglaDigits } from '../data/countries'
+import { COUNTRIES } from '../data/countries'
 
 const AgencyContactModal = ({ agency, onClose }) => {
-    const { lang, t } = useLang()
+    const { lang, num, t } = useLang()
 
     if (!agency) return null
 
     const nameOf = (id) => COUNTRIES.find((c) => c.id === id)?.name[lang]
-    const ratingStr = lang === 'bn' ? toBanglaDigits(agency.rating) : agency.rating
-    const posRevStr = lang === 'bn' ? toBanglaDigits(agency.positiveReviews) : agency.positiveReviews
-    const totRevStr = lang === 'bn' ? toBanglaDigits(agency.totalReviews) : agency.totalReviews
 
     return createPortal(
         <div
@@ -43,7 +40,7 @@ const AgencyContactModal = ({ agency, onClose }) => {
                 {agency.rating > 0 && (
                     <div className="mt-3">
                         <span className="badge badge-warning font-bold">
-                            ★ {ratingStr}/5 ({posRevStr}/{totRevStr} {t.reviewsLabel})
+                            ★ {num(agency.rating)}/{num(5)} ({num(agency.positiveReviews)}/{num(agency.totalReviews)} {t.reviewsLabel})
                         </span>
                     </div>
                 )}
@@ -51,7 +48,7 @@ const AgencyContactModal = ({ agency, onClose }) => {
                 <div className="mt-4 space-y-2.5 bg-base-200 rounded-2xl p-4 text-sm">
                     <div className="flex justify-between gap-2">
                         <span className="opacity-70">{lang === 'bn' ? 'ফোন:' : 'Phone:'}</span>
-                        <span className="font-semibold">{agency.contactInfo?.phone || '+880 17XX-XXXXXX'}</span>
+                        <span className="font-semibold">{num(agency.contactInfo?.phone || '+880 17XX-XXXXXX')}</span>
                     </div>
                     <div className="flex justify-between gap-2">
                         <span className="opacity-70">{lang === 'bn' ? 'ইমেইল:' : 'Email:'}</span>

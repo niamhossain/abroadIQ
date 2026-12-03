@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { useLang } from '../context/LanguageContext'
 
 const SettingsModal = ({ open, onClose }) => {
-    const { lang, toggleLang, preferredTrack, setPreferredTrack, savedCountries, savedAgencies, t } = useLang()
+    const { lang, toggleLang, num, preferredTrack, setPreferredTrack, savedCountries, savedAgencies, t } = useLang()
 
     if (!open) return null
 
@@ -66,8 +66,8 @@ const SettingsModal = ({ open, onClose }) => {
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-base-300 text-xs opacity-80">
-                        <span>{t.countries} ({t.savedCount}): <b>{savedCountries.length}</b></span>
-                        <span>{t.agencies} ({t.savedCount}): <b>{savedAgencies.length}</b></span>
+                        <span>{t.countries} ({t.savedCount}): <b>{num(savedCountries.length)}</b></span>
+                        <span>{t.agencies} ({t.savedCount}): <b>{num(savedAgencies.length)}</b></span>
                     </div>
                 </div>
 

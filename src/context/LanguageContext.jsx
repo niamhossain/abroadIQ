@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { toBanglaDigits } from '../data/countries'
 
 const LanguageContext = createContext()
 
@@ -273,6 +274,8 @@ export const LanguageProvider = ({ children }) => {
 
     const toggleLang = () => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))
 
+    const num = (value) => (lang === 'bn' ? toBanglaDigits(value) : String(value))
+
     const toggleSaveCountry = (id) => {
         setSavedCountries((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
     }
@@ -286,6 +289,7 @@ export const LanguageProvider = ({ children }) => {
             value={{
                 lang,
                 toggleLang,
+                num,
                 t: TEXT[lang],
                 savedCountries,
                 toggleSaveCountry,
