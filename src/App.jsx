@@ -7,6 +7,11 @@ import QuickChecklist from './components/QuickChecklist';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
+  const [select, setSelect] = useState('Study');
+  const handleSelect = (data) => {
+    setSelect(data);
+  }
+
   const handleLogin = (username, password) => {
     if (username == "123@gmail.com" && password == "password") {
       setLoggedIn(true);
@@ -21,7 +26,7 @@ function App() {
         <>
           <Navbar handleLogin={handleLogin}></Navbar>
           <HeroBanner></HeroBanner>
-          <QuickChecklist></QuickChecklist>
+          <QuickChecklist handleSelect={handleSelect} select={select}></QuickChecklist>
         </>
         :
         <Login handleLogin={handleLogin}></Login>
