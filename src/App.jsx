@@ -4,6 +4,8 @@ import Login from './components/Login'
 import Navbar from './components/Navbar';
 import HeroBanner from './components/HeroBanner';
 import QuickChecklist from './components/QuickChecklist';
+import Study from './components/Study';
+import Work from './components/Work';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -27,6 +29,7 @@ function App() {
           <Navbar handleLogin={handleLogin}></Navbar>
           <HeroBanner></HeroBanner>
           <QuickChecklist handleSelect={handleSelect} select={select}></QuickChecklist>
+          {select == "Study" ? <Study></Study> : <Work></Work>}
         </>
         :
         <Login handleLogin={handleLogin}></Login>

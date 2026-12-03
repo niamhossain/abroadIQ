@@ -1,12 +1,31 @@
-import React, { useState } from 'react';
+const OPTIONS = ['Study', 'Work']
 
 const QuickChecklist = ({ handleSelect, select }) => {
     return (
-        <div className="join rounded-full m-8">
-            <button className={`btn join-item p-7 border border-neutral/40 ${select === "Study" ? 'btn-accent bg-accent/20' : 'btn-ghost bg-base-300'}`} onClick={() => handleSelect('Study')}>Study</button>
-            <button className={`btn join-item p-7 border border-neutral/40 ${select === "Work" ? 'btn-accent bg-accent/40' : 'btn-ghost bg-base-300'}`} onClick={() => handleSelect('Work')}>Work</button>
+        <div
+            role="group"
+            aria-label="Purpose"
+            className="relative grid grid-cols-2 w-64 rounded-full p-1 bg-base-100/70 border border-base-300"
+        >
+            {/* sliding thumb */}
+            <span
+                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent
+                transition-transform duration-300 ease-out ${select === 'Work' ? 'translate-x-full' : ''}`}
+            />
+            {OPTIONS.map((o) => (
+                <button
+                    key={o}
+                    type="button"
+                    aria-pressed={select === o}
+                    onClick={() => handleSelect(o)}
+                    className={`relative z-10 min-h-11 rounded-full font-semibold transition-colors
+                    ${select === o ? 'text-primary-content' : 'text-base-content'}`}
+                >
+                    {o}
+                </button>
+            ))}
         </div>
-    );
-};
+    )
+}
 
-export default QuickChecklist;
+export default QuickChecklist
