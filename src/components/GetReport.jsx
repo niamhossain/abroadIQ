@@ -1,53 +1,99 @@
 import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
 import { AGENCIES } from '../data/agencies'
-import { bdt, COUNTRIES, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, COUNTRIES, living, studyCost, toBanglaDigits } from '../data/countries'
 import AgencyContactModal from './AgencyContactModal'
 
-const SPECIALIZATIONS = [
+const STUDENT_SPECIALIZATIONS = [
     { id: 'tech', en: 'System Engineering / Programming / IT', bn: 'সিস্টেম ইঞ্জিনিয়ারিং / প্রোগ্রামিং / আইটি' },
     { id: 'business', en: 'Business / Finance / Management', bn: 'ব্যবসা / ফিন্যান্স / ম্যানেজমেন্ট' },
     { id: 'health', en: 'Healthcare / Nursing / Life Sciences', bn: 'স্বাস্থ্যসেবা / নার্সিং / লাইফ সায়েন্স' },
     { id: 'engineering', en: 'Mechanical / Electrical / Civil Engineering', bn: 'মেকানিক্যাল / ইলেকট্রিক্যাল / সিভিল ইঞ্জিনিয়ারিং' },
 ]
 
+const WORKER_TRADES = [
+    { id: 'construction', en: 'Construction / Electrician / Plumbing / Welding', bn: 'নির্মাণ / ইলেকট্রিশিয়ান / প্লাম্বিং / ওয়েল্ডিং' },
+    { id: 'factory', en: 'Factory / Manufacturing / Warehouse', bn: 'ফ্যাক্টরি / ম্যানুফ্যাকচারিং / ওয়্যারহাউস' },
+    { id: 'hospitality', en: 'Hospitality / Hotel / Restaurant / Driving', bn: 'হসপিটালিটি / হোটেল / রেস্তোরাঁ / ড্রাইভিং' },
+    { id: 'skilled_tech', en: 'Skilled IT / System Engineer / Technician', bn: 'দক্ষ আইটি / সিস্টেম ইঞ্জিনিয়ার / টেকনিশিয়ান' },
+]
+
+const EMPTY_FORM = {
+    biodata: '',
+    education: '',
+    specialization: 'tech',
+    gradStatus: 'notGraduated',
+    careerGoal: '',
+    cocurricular: '',
+    trade: 'construction',
+    experience: '',
+    budgetBdt: 1400000,
+}
+
 const GetReport = ({ onBack, user }) => {
     const { lang, t } = useLang()
-    const [form, setForm] = useState({
-        biodata: '',
-        education: '',
-        specialization: 'tech',
-        gradStatus: 'notGraduated',
-        careerGoal: '',
-        cocurricular: '',
-        budgetBdt: 1600000,
-    })
+    const [applicantType, setApplicantType] = useState('student')
+    const [form, setForm] = useState(EMPTY_FORM)
     const [analyzing, setAnalyzing] = useState(false)
     const [report, setReport] = useState(null)
     const [selectedAgency, setSelectedAgency] = useState(null)
 
-    const autoFillBracu = () => {
+    const switchType = (nextType) => {
+        setApplicantType(nextType)
+        setReport(null)
         setForm({
-            biodata:
-                lang === 'bn'
-                    ? 'বয়স ২১, মেরুল বাড্ডা, ঢাকা, বাংলাদেশ। আইইএলটিএস ৭.০ এবং প্রাথমিক জার্মান (A1) দক্ষতা।'
-                    : 'Age 21, Merul Badda, Dhaka, Bangladesh. IELTS 7.0, basic German (A1) proficiency.',
-            education:
-                lang === 'bn'
-                    ? 'বি.এসসি. ইন কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (CSE), ব্র্যাক ইউনিভার্সিটি (সিজিপিএ ৩.৭২); এইচএসসি জিপিএ ৫.০০ (ঢাকা বোর্ড)'
-                    : 'B.Sc. in Computer Science & Engineering (CSE), BRAC University (CGPA 3.72); HSC GPA 5.00 (Dhaka Board)',
-            specialization: 'tech',
-            gradStatus: 'notGraduated',
-            careerGoal:
-                lang === 'bn'
-                    ? 'সিস্টেম ইঞ্জিনিয়ারিং, ফুল-স্ট্যাক সফটওয়্যার ডেভেলপমেন্ট এবং ক্লাউড আর্কিটেকচার'
-                    : 'System Engineering, Full-Stack Software Development & Cloud Architecture',
-            cocurricular:
-                lang === 'bn'
-                    ? 'ব্র্যাকইউ কম্পিউটার ক্লাব (BUCC) সদস্য, ন্যাশনাল হ্যাকাথন ফাইনালিস্ট এবং ওপেন-সোর্স কন্ট্রিবিউটর'
-                    : 'BRAC University Computer Club (BUCC) member, National Hackathon Finalist, and Open-Source Contributor',
-            budgetBdt: 1400000,
+            ...EMPTY_FORM,
+            budgetBdt: nextType === 'student' ? 1400000 : 450000,
         })
+    }
+
+    const handleAutoFill = () => {
+        if (applicantType === 'student') {
+            setForm({
+                ...EMPTY_FORM,
+                biodata:
+                    lang === 'bn'
+                        ? 'বয়স ২১, মেরুল বাড্ডা, ঢাকা, বাংলাদেশ। আইইএলটিএস ৭.০ এবং প্রাথমিক জার্মান (A1) দক্ষতা।'
+                        : 'Age 21, Merul Badda, Dhaka, Bangladesh. IELTS 7.0, basic German (A1) proficiency.',
+                education:
+                    lang === 'bn'
+                        ? 'বি.এসসি. ইন কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (CSE), ব্র্যাক ইউনিভার্সিটি (সিজিপিএ ৩.৭২); এইচএসসি জিপিএ ৫.০০ (ঢাকা বোর্ড)'
+                        : 'B.Sc. in Computer Science & Engineering (CSE), BRAC University (CGPA 3.72); HSC GPA 5.00 (Dhaka Board)',
+                specialization: 'tech',
+                gradStatus: 'notGraduated',
+                careerGoal:
+                    lang === 'bn'
+                        ? 'সিস্টেম ইঞ্জিনিয়ারিং, ফুল-স্ট্যাক সফটওয়্যার ডেভেলপমেন্ট এবং ক্লাউড আর্কিটেকচার'
+                        : 'System Engineering, Full-Stack Software Development & Cloud Architecture',
+                cocurricular:
+                    lang === 'bn'
+                        ? 'ব্র্যাকইউ কম্পিউটার ক্লাব (BUCC) সদস্য, ন্যাশনাল হ্যাকাথন ফাইনালিস্ট এবং ওপেন-সোর্স কন্ট্রিবিউটর'
+                        : 'BRAC University Computer Club (BUCC) member, National Hackathon Finalist, and Open-Source Contributor',
+                budgetBdt: 1400000,
+            })
+        } else {
+            setForm({
+                ...EMPTY_FORM,
+                biodata:
+                    lang === 'bn'
+                        ? 'নাম: মোঃ রহিম মিয়া, বয়স ২৮, নারায়ণগঞ্জ, ঢাকা। বৈধ পাসপোর্ট ও মেডিকেল ফিটনেস সম্পন্ন।'
+                        : 'Name: Md. Rahim Mia, Age 28, Narayanganj, Dhaka. Valid passport and medical clearance ready.',
+                education:
+                    lang === 'bn'
+                        ? 'কোনো প্রাতিষ্ঠানিক ডিগ্রি নেই (কারিগরি প্রশিক্ষণ সনদপ্রাপ্ত)'
+                        : 'No formal academic degree (Technical Trade Certified)',
+                trade: 'construction',
+                experience:
+                    lang === 'bn'
+                        ? '৪ বছর ইন্ডাস্ট্রিয়াল ইলেকট্রিক্যাল ওয়্যারিং ও রক্ষণাবেক্ষণের বাস্তব অভিজ্ঞতা'
+                        : '4 years of hands-on experience in industrial electrical wiring & maintenance',
+                careerGoal:
+                    lang === 'bn'
+                        ? 'ইলেকট্রিশিয়ান / টেকনিক্যাল মেইনটেন্যান্স ওয়ার্কার'
+                        : 'Electrician / Technical Maintenance Worker',
+                budgetBdt: 450000,
+            })
+        }
     }
 
     const handleSubmit = (e) => {
@@ -56,28 +102,37 @@ const GetReport = ({ onBack, user }) => {
 
         setTimeout(() => {
             const budgetUsd = Number(form.budgetBdt) / 125
+            const isStudent = applicantType === 'student'
             let suggestedId = 'de'
 
-            if (form.specialization === 'tech') {
-                if (budgetUsd >= 22000) suggestedId = 'ca'
-                else if (budgetUsd >= 14000) suggestedId = 'jp'
-                else suggestedId = 'de'
-            } else if (form.specialization === 'health') {
-                suggestedId = budgetUsd >= 25000 ? 'au' : 'hu'
-            } else if (form.specialization === 'business') {
-                suggestedId = budgetUsd >= 20000 ? 'ca' : 'my'
+            if (isStudent) {
+                if (form.specialization === 'tech') {
+                    if (budgetUsd >= 22000) suggestedId = 'ca'
+                    else if (budgetUsd >= 14000) suggestedId = 'jp'
+                    else suggestedId = 'de'
+                } else if (form.specialization === 'health') {
+                    suggestedId = budgetUsd >= 25000 ? 'au' : 'hu'
+                } else if (form.specialization === 'business') {
+                    suggestedId = budgetUsd >= 20000 ? 'ca' : 'my'
+                } else {
+                    suggestedId = budgetUsd >= 15000 ? 'de' : 'my'
+                }
             } else {
-                suggestedId = budgetUsd >= 15000 ? 'de' : 'my'
+                if (form.trade === 'skilled_tech') {
+                    suggestedId = budgetUsd >= 10000 ? 'ca' : 'de'
+                } else if (budgetUsd >= 7000) {
+                    suggestedId = 'hu'
+                } else {
+                    suggestedId = 'my'
+                }
             }
 
             const country = COUNTRIES.find((c) => c.id === suggestedId) || COUNTRIES[0]
             const matchedAgencies = AGENCIES.filter((a) => a.countries.includes(country.id))
             const agenciesToShow = matchedAgencies.length > 0 ? matchedAgencies : AGENCIES.slice(0, 2)
 
-            setReport({
-                country,
-                agencies: agenciesToShow,
-                advantages: {
+            const advantages = isStudent
+                ? {
                     en: [
                         `High market demand in ${country.name.en} for ${form.careerGoal || 'your specialization'}, with average annual salaries around ${bdt(country.salary, 'en')}.`,
                         `Estimated annual study + living cost (~${bdt(studyCost(country), 'en')}) aligns well with your stated budget of ${bdt(budgetUsd, 'en')}.`,
@@ -92,8 +147,22 @@ const GetReport = ({ onBack, user }) => {
                             ? `আপনার সহ-শিক্ষা কার্যক্রম (${form.cocurricular}) স্কলারশিপ ও বিশ্ববিদ্যালয়ে ভর্তির সুযোগ বাড়াবে।`
                             : `পড়াশোনা শেষে কাজের সুযোগ (${country.workVisa.bn}) এবং সপ্তাহে ${toBanglaDigits(country.hrs)} ঘণ্টা পার্ট-টাইম কাজের সুবিধা রয়েছে।`,
                     ],
-                },
-                disadvantages: {
+                }
+                : {
+                    en: [
+                        `No university degree required for ${form.careerGoal || 'this work track'} in ${country.name.en} under the ${country.workVisa.en} route.`,
+                        `Your hands-on background (${form.experience || 'practical trade skills'}) matches active employer demand, with average yearly earnings around ${bdt(country.salary, 'en')}.`,
+                        `Low upfront migration & visa processing cost (~${bdt(country.visa, 'en')}) fits safely within your ${bdt(budgetUsd, 'en')} budget.`,
+                    ],
+                    bn: [
+                        `${country.name.bn}-এ ${country.workVisa.bn} রুটে ${form.careerGoal || 'এই কাজের জন্য'} কোনো প্রাতিষ্ঠানিক ডিগ্রির প্রয়োজন নেই।`,
+                        `আপনার বাস্তব কাজের অভিজ্ঞতা (${form.experience || 'কারিগরি দক্ষতা'}) নিয়োগকর্তাদের চাহিদার সাথে মানানসই, যেখানে গড় বাৎসরিক আয় প্রায় ${bdt(country.salary, 'bn')}।`,
+                        `কম ভিসা ও অভিবাসন খরচ (~${bdt(country.visa, 'bn')}) আপনার ${bdt(budgetUsd, 'bn')} বাজেটের মধ্যেই সম্ভব।`,
+                    ],
+                }
+
+            const disadvantages = isStudent
+                ? {
                     en: [
                         country.lang.en !== 'English' && country.lang.en !== 'English OK'
                             ? `Local language proficiency (${country.lang.en}) is strongly recommended for faster part-time and full-time job placement.`
@@ -106,14 +175,31 @@ const GetReport = ({ onBack, user }) => {
                             : `প্রতিযোগিতামূলক সেশন (${country.intake.bn}) হওয়ায় ৬–৮ মাস আগে আবেদন সম্পন্ন করতে হয়।`,
                         `প্রাথমিক ভিসা প্রসেসিং (${bdt(country.visa, 'bn')}) এবং ব্যাংক সলভেন্সি ডকুমেন্ট আগেভাগে প্রস্তুত রাখতে হবে।`,
                     ],
-                },
+                }
+                : {
+                    en: [
+                        `Physical labor and shift schedules can be demanding; ensure employer contract and accommodation terms are verified before departure.`,
+                        `Estimated annual living expenses (~${bdt(living(country), 'en')}) must be factored into your monthly savings plan.`,
+                    ],
+                    bn: [
+                        `শারীরিক পরিশ্রম ও শিফট ডিউটি তুলনামূলক কঠিন হতে পারে; যাওয়ার আগে নিয়োগ চুক্তি ও আবাসন সুবিধা যাচাই করে নেওয়া জরুরি।`,
+                        `বাৎসরিক জীবনযাত্রার আনুমানিক খরচ (~${bdt(living(country), 'bn')}) মাসিক সঞ্চয়ের পরিকল্পনায় রাখতে হবে।`,
+                    ],
+                }
+
+            setReport({
+                isStudent,
+                country,
+                agencies: agenciesToShow,
+                advantages,
+                disadvantages,
             })
             setAnalyzing(false)
         }, 900)
     }
 
     if (report) {
-        const { country, agencies, advantages, disadvantages } = report
+        const { isStudent, country, agencies, advantages, disadvantages } = report
         return (
             <section className="max-w-4xl mx-auto px-4 py-8">
                 <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
@@ -126,16 +212,23 @@ const GetReport = ({ onBack, user }) => {
                 </div>
 
                 <div className="card bg-base-100 border-2 border-primary/30 shadow-md p-6 sm:p-8 mb-8">
-                    <div className="flex items-center gap-3 mb-4 pb-3 border-b border-base-300">
-                        <div className="w-10 h-10 rounded-full bg-primary text-primary-content grid place-items-center font-bold">
-                            AI
-                        </div>
-                        <div>
-                            <div className="font-bold text-base sm:text-lg">{t.aiReportBadge}</div>
-                            <div className="text-xs opacity-70">
-                                {lang === 'bn' ? `প্রস্তুতকৃত: ${user.name}-এর প্রোফাইল অনুযায়ী` : `Generated for ${user.name}`}
+                    <div className="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-base-300">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-primary text-primary-content grid place-items-center font-bold">
+                                AI
+                            </div>
+                            <div>
+                                <div className="font-bold text-base sm:text-lg">{t.aiReportBadge}</div>
+                                <div className="text-xs opacity-70">
+                                    {lang === 'bn'
+                                        ? `প্রস্তুতকৃত: ${user.name} (${isStudent ? 'শিক্ষার্থী প্রোফাইল' : 'কর্মী প্রোফাইল'})`
+                                        : `Generated for ${user.name} (${isStudent ? 'Student Track' : 'Worker Track'})`}
+                                </div>
                             </div>
                         </div>
+                        <span className={`badge ${isStudent ? 'badge-primary' : 'badge-secondary'} font-semibold`}>
+                            {isStudent ? t.study : t.work}
+                        </span>
                     </div>
 
                     <div className="rounded-2xl bg-accent/30 border border-accent p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -144,11 +237,28 @@ const GetReport = ({ onBack, user }) => {
                             <div className="text-3xl font-bold text-primary mt-1">
                                 {country.name[lang]} ({country.code})
                             </div>
-                            <p className="text-sm mt-1">{country.note[lang]}</p>
+                            <p className="text-sm mt-1">
+                                {isStudent
+                                    ? country.note[lang]
+                                    : `${t.workRoute}: ${country.workVisa[lang]}`}
+                            </p>
                         </div>
                         <div className="bg-base-100 rounded-xl p-3 text-sm shrink-0">
-                            <div><span className="opacity-70">{t.studyPerYear}:</span> <b>~{bdt(studyCost(country), lang)}</b></div>
-                            <div><span className="opacity-70">{t.salaryPerYear}:</span> <b>~{bdt(country.salary, lang)}</b></div>
+                            {isStudent ? (
+                                <div>
+                                    <span className="opacity-70">{t.studyPerYear}:</span>{' '}
+                                    <b>~{bdt(studyCost(country), lang)}</b>
+                                </div>
+                            ) : (
+                                <div>
+                                    <span className="opacity-70">{t.yearlyLiving}:</span>{' '}
+                                    <b>~{bdt(living(country), lang)}</b>
+                                </div>
+                            )}
+                            <div>
+                                <span className="opacity-70">{t.salaryPerYear}:</span>{' '}
+                                <b>~{bdt(country.salary, lang)}</b>
+                            </div>
                         </div>
                     </div>
 
@@ -243,22 +353,66 @@ const GetReport = ({ onBack, user }) => {
         )
     }
 
+    const isStudent = applicantType === 'student'
+    const minBudget = isStudent ? 600000 : 200000
+    const maxBudget = isStudent ? 4500000 : 2000000
+    const stepBudget = isStudent ? 100000 : 50000
+
     return (
         <section className="max-w-3xl mx-auto px-4 py-8">
             <button onClick={onBack} className="btn btn-ghost btn-sm mb-4">{t.backToDashboard}</button>
             <div className="card bg-base-100 border border-base-300 shadow-sm p-6 sm:p-8">
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-bold">{t.reportFormTitle}</h1>
                         <p className="text-sm opacity-70 mt-1">{t.reportFormSub}</p>
                     </div>
                     <button
                         type="button"
-                        onClick={autoFillBracu}
+                        onClick={handleAutoFill}
                         className="btn btn-secondary btn-sm rounded-full shrink-0"
                     >
-                        {lang === 'bn' ? 'অটোফিল (BRACU ডেমো)' : 'AutoFill (BRACU Demo)'}
+                        {isStudent
+                            ? lang === 'bn'
+                                ? 'অটোফিল (শিক্ষার্থী ডেমো)'
+                                : 'AutoFill (Student Demo)'
+                            : lang === 'bn'
+                                ? 'অটোফিল (কর্মী ডেমো)'
+                                : 'AutoFill (Worker Demo)'}
                     </button>
+                </div>
+
+                {/* Student vs Worker Toggle */}
+                <div className="mb-6">
+                    <div className="text-xs font-bold uppercase opacity-70 mb-2">
+                        {lang === 'bn' ? 'আবেদনকারীর ধরন নির্বাচন করুন' : 'Select Applicant Category'}
+                    </div>
+                    <div
+                        role="group"
+                        aria-label="Applicant Category"
+                        className="relative grid grid-cols-2 w-full max-w-sm rounded-full p-1 bg-base-200 border border-base-300"
+                    >
+                        <span
+                            className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary
+                            transition-transform duration-300 ease-out ${!isStudent ? 'translate-x-full' : ''}`}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => switchType('student')}
+                            className={`relative z-10 min-h-10 rounded-full text-sm font-semibold transition-colors ${isStudent ? 'text-primary-content' : 'text-base-content'
+                                }`}
+                        >
+                            {lang === 'bn' ? 'শিক্ষার্থী (Student)' : 'Student'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => switchType('worker')}
+                            className={`relative z-10 min-h-10 rounded-full text-sm font-semibold transition-colors ${!isStudent ? 'text-primary-content' : 'text-base-content'
+                                }`}
+                        >
+                            {lang === 'bn' ? 'কর্মী / শ্রমিক (Worker)' : 'Worker / Labor'}
+                        </button>
+                    </div>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -268,91 +422,178 @@ const GetReport = ({ onBack, user }) => {
                             required
                             rows={2}
                             className="textarea textarea-bordered w-full"
-                            placeholder={t.biodataPlaceholder}
+                            placeholder={
+                                isStudent
+                                    ? t.biodataPlaceholder
+                                    : lang === 'bn'
+                                        ? 'বয়স, জেলা, পাসপোর্ট বা মেডিকেল ফিটনেস তথ্য...'
+                                        : 'Age, home district, passport or medical clearance status...'
+                            }
                             value={form.biodata}
                             onChange={(e) => setForm({ ...form, biodata: e.target.value })}
                         />
                     </div>
 
-                    <div>
-                        <label className="label font-semibold text-sm">{t.educationLabel}</label>
-                        <input
-                            required
-                            type="text"
-                            className="input input-bordered w-full"
-                            placeholder={t.educationPlaceholder}
-                            value={form.education}
-                            onChange={(e) => setForm({ ...form, education: e.target.value })}
-                        />
-                    </div>
+                    {isStudent ? (
+                        <>
+                            <div>
+                                <label className="label font-semibold text-sm">{t.educationLabel}</label>
+                                <input
+                                    required
+                                    type="text"
+                                    className="input input-bordered w-full"
+                                    placeholder={t.educationPlaceholder}
+                                    value={form.education}
+                                    onChange={(e) => setForm({ ...form, education: e.target.value })}
+                                />
+                            </div>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label className="label font-semibold text-sm">{t.specializationLabel}</label>
-                            <select
-                                className="select select-bordered w-full"
-                                value={form.specialization}
-                                onChange={(e) => setForm({ ...form, specialization: e.target.value })}
-                            >
-                                {SPECIALIZATIONS.map((s) => (
-                                    <option key={s.id} value={s.id}>{s[lang]}</option>
-                                ))}
-                            </select>
-                        </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label className="label font-semibold text-sm">{t.specializationLabel}</label>
+                                    <select
+                                        className="select select-bordered w-full"
+                                        value={form.specialization}
+                                        onChange={(e) => setForm({ ...form, specialization: e.target.value })}
+                                    >
+                                        {STUDENT_SPECIALIZATIONS.map((s) => (
+                                            <option key={s.id} value={s.id}>{s[lang]}</option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                        <div>
-                            <label className="label font-semibold text-sm">{t.gradStatusLabel}</label>
-                            <select
-                                className="select select-bordered w-full"
-                                value={form.gradStatus}
-                                onChange={(e) => setForm({ ...form, gradStatus: e.target.value })}
-                            >
-                                <option value="notGraduated">{t.notGraduated}</option>
-                                <option value="graduated">{t.graduated}</option>
-                            </select>
-                        </div>
-                    </div>
+                                <div>
+                                    <label className="label font-semibold text-sm">{t.gradStatusLabel}</label>
+                                    <select
+                                        className="select select-bordered w-full"
+                                        value={form.gradStatus}
+                                        onChange={(e) => setForm({ ...form, gradStatus: e.target.value })}
+                                    >
+                                        <option value="notGraduated">{t.notGraduated}</option>
+                                        <option value="graduated">{t.graduated}</option>
+                                    </select>
+                                </div>
+                            </div>
 
-                    <div>
-                        <label className="label font-semibold text-sm">{t.careerGoalLabel}</label>
-                        <input
-                            required
-                            type="text"
-                            className="input input-bordered w-full"
-                            placeholder={t.careerGoalPlaceholder}
-                            value={form.careerGoal}
-                            onChange={(e) => setForm({ ...form, careerGoal: e.target.value })}
-                        />
-                    </div>
+                            <div>
+                                <label className="label font-semibold text-sm">{t.careerGoalLabel}</label>
+                                <input
+                                    required
+                                    type="text"
+                                    className="input input-bordered w-full"
+                                    placeholder={t.careerGoalPlaceholder}
+                                    value={form.careerGoal}
+                                    onChange={(e) => setForm({ ...form, careerGoal: e.target.value })}
+                                />
+                            </div>
 
-                    <div>
-                        <label className="label font-semibold text-sm">{t.cocurricularLabel}</label>
-                        <input
-                            type="text"
-                            className="input input-bordered w-full"
-                            placeholder={t.cocurricularPlaceholder}
-                            value={form.cocurricular}
-                            onChange={(e) => setForm({ ...form, cocurricular: e.target.value })}
-                        />
-                    </div>
+                            <div>
+                                <label className="label font-semibold text-sm">{t.cocurricularLabel}</label>
+                                <input
+                                    type="text"
+                                    className="input input-bordered w-full"
+                                    placeholder={t.cocurricularPlaceholder}
+                                    value={form.cocurricular}
+                                    onChange={(e) => setForm({ ...form, cocurricular: e.target.value })}
+                                />
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label className="label font-semibold text-sm">
+                                        {lang === 'bn' ? 'কাজের ধরন / দক্ষতা (Trade / Skill)' : 'Work Trade / Skill Sector'}
+                                    </label>
+                                    <select
+                                        className="select select-bordered w-full"
+                                        value={form.trade}
+                                        onChange={(e) => setForm({ ...form, trade: e.target.value })}
+                                    >
+                                        {WORKER_TRADES.map((tr) => (
+                                            <option key={tr.id} value={tr.id}>{tr[lang]}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="label font-semibold text-sm">
+                                        {lang === 'bn' ? 'শিক্ষাগত যোগ্যতা (ঐচ্ছিক)' : 'Educational Qualification (Optional)'}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="input input-bordered w-full"
+                                        placeholder={
+                                            lang === 'bn'
+                                                ? 'প্রাতিষ্ঠানিক ডিগ্রি বাধ্যতামূলক নয়...'
+                                                : 'Optional — leave blank if none'
+                                        }
+                                        value={form.education}
+                                        onChange={(e) => setForm({ ...form, education: e.target.value })}
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="label font-semibold text-sm">
+                                    {lang === 'bn' ? 'কাজের অভিজ্ঞতা' : 'Work Experience'}
+                                </label>
+                                <input
+                                    required
+                                    type="text"
+                                    className="input input-bordered w-full"
+                                    placeholder={
+                                        lang === 'bn'
+                                            ? 'যেমন: ৩ বছর ইলেকট্রিশিয়ান / ফ্যাক্টরি / ড্রাইভিং অভিজ্ঞতা...'
+                                            : 'e.g., 3 years as Electrician / Factory Operator / Driver...'
+                                    }
+                                    value={form.experience}
+                                    onChange={(e) => setForm({ ...form, experience: e.target.value })}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="label font-semibold text-sm">
+                                    {lang === 'bn' ? 'কোন পদের জন্য যেতে চান?' : 'Target Job Role'}
+                                </label>
+                                <input
+                                    required
+                                    type="text"
+                                    className="input input-bordered w-full"
+                                    placeholder={
+                                        lang === 'bn'
+                                            ? 'যেমন: ইলেকট্রিশিয়ান, ওয়েল্ডার, হোটেল স্টাফ, টেকনিশিয়ান...'
+                                            : 'e.g., Electrician, Welder, Hotel Staff, Technician...'
+                                    }
+                                    value={form.careerGoal}
+                                    onChange={(e) => setForm({ ...form, careerGoal: e.target.value })}
+                                />
+                            </div>
+                        </>
+                    )}
 
                     <div>
                         <label className="label font-semibold text-sm">
-                            {t.budgetLabel}: <span className="text-primary font-bold ml-1">{bdt(form.budgetBdt / 125, lang)}</span>
+                            {isStudent
+                                ? t.budgetLabel
+                                : lang === 'bn'
+                                    ? 'ভিসা ও যাতায়াতের সর্বোচ্চ বাজেট (টাকায় ৳)'
+                                    : 'Maximum Migration & Visa Budget (in BDT ৳)'}
+                            : <span className="text-primary font-bold ml-1">{bdt(form.budgetBdt / 125, lang)}</span>
                         </label>
                         <input
                             type="range"
-                            min={600000}
-                            max={4500000}
-                            step={100000}
+                            min={minBudget}
+                            max={maxBudget}
+                            step={stepBudget}
                             className="range range-primary"
                             value={form.budgetBdt}
                             onChange={(e) => setForm({ ...form, budgetBdt: Number(e.target.value) })}
                         />
                         <div className="flex justify-between text-xs opacity-60 mt-1">
-                            <span>{bdt(600000 / 125, lang)}</span>
-                            <span>{bdt(2500000 / 125, lang)}</span>
-                            <span>{bdt(4500000 / 125, lang)}</span>
+                            <span>{bdt(minBudget / 125, lang)}</span>
+                            <span>{bdt(((minBudget + maxBudget) / 2) / 125, lang)}</span>
+                            <span>{bdt(maxBudget / 125, lang)}</span>
                         </div>
                     </div>
 
