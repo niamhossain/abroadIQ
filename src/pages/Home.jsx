@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import GetReport from '../components/GetReport'
 import HeroBanner from '../components/HeroBanner'
@@ -12,10 +12,14 @@ const USER_PROFILE = {
 }
 
 const Home = () => {
-    const { t } = useLang()
+    const { t, preferredTrack } = useLang()
     const navigate = useNavigate()
-    const [select, setSelect] = useState('Study')
+    const [select, setSelect] = useState(preferredTrack)
     const [activeTool, setActiveTool] = useState('dashboard')
+
+    useEffect(() => {
+        setSelect(preferredTrack)
+    }, [preferredTrack])
 
     if (activeTool === 'report') {
         return <GetReport user={USER_PROFILE} onBack={() => setActiveTool('dashboard')} />
@@ -23,7 +27,6 @@ const Home = () => {
 
     return (
         <>
-            {/* Top-left User Photo & Name + Grid Options */}
             <section className="max-w-6xl mx-auto px-3 sm:px-4 pt-6 sm:pt-8">
                 <div className="flex items-center gap-4 mb-6">
                     <img
@@ -38,7 +41,6 @@ const Home = () => {
                     </div>
                 </div>
 
-                {/* Grid Layout with Icons */}
                 <div className="grid gap-4 sm:grid-cols-3">
                     <button
                         type="button"
@@ -92,6 +94,10 @@ const Home = () => {
 
             <HeroBanner select={select} handleSelect={setSelect} />
             {select === 'Study' ? <Study /> : <Work />}
+
+            <footer className="border-t border-base-300 mt-10 py-6 px-4 text-center text-xs opacity-70">
+                {t.footerNote}
+            </footer>
         </>
     )
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 const LanguageContext = createContext()
 
@@ -55,7 +55,7 @@ const TEXT = {
         salaryPerYear: 'Salary / year',
         studentVisa: 'Student visa',
         findAgencies: 'Find agencies',
-        agenciesSubtitle: 'Hover (or tap) a card for services and contact. Names and distances are placeholders.',
+        agenciesSubtitle: 'Hover (or tap) a card for services and contact. Figures and reviews are sample data.',
         allCountries: 'All countries',
         services: 'Services',
         helpsWith: 'Helps with',
@@ -96,6 +96,22 @@ const TEXT = {
         negativeLabel: 'Negative',
         noComments: 'No comments were posted by users',
         backToDashboard: '← Back to Dashboard',
+        docChecklistTitle: 'Document Readiness Checklist',
+        docChecklistSub: 'Tick items you already have ready for your application:',
+        readyLabel: 'Ready',
+        compareBtn: 'Compare',
+        compareSelected: 'Compare Selected',
+        compareTitle: 'Side-by-Side Country Comparison',
+        clearCompare: 'Clear',
+        rateBadge: '1 USD = ৳125 (Sample Rate)',
+        savedOnly: 'Saved Only',
+        savedCount: 'Saved',
+        settingsTitle: 'User Preferences',
+        settingsSub: 'Customize your AbroadIQ dashboard defaults.',
+        defaultTrack: 'Preferred Track',
+        currentLang: 'Language',
+        currencyLabel: 'Display Currency',
+        footerNote: 'AbroadIQ — Preliminary Hackathon Prototype (Sample Data for Demonstration)',
         regions: {
             All: 'All',
             Europe: 'Europe',
@@ -156,7 +172,7 @@ const TEXT = {
         salaryPerYear: 'বেতন / বছর',
         studentVisa: 'স্টুডেন্ট ভিসা',
         findAgencies: 'এজেন্সি খুঁজুন',
-        agenciesSubtitle: 'সেবা ও যোগাযোগের জন্য কার্ডে মাউস রাখুন বা ট্যাপ করুন। নাম ও দূরত্ব নমুনা মাত্র।',
+        agenciesSubtitle: 'সেবা ও যোগাযোগের জন্য কার্ডে মাউস রাখুন বা ট্যাপ করুন। তথ্য ও রিভিউ নমুনা মাত্র।',
         allCountries: 'সব দেশ',
         services: 'সেবাসমূহ',
         helpsWith: 'সহায়তা করে',
@@ -197,6 +213,22 @@ const TEXT = {
         negativeLabel: 'নেতিবাচক',
         noComments: 'ব্যবহারকারীদের দ্বারা কোনো মন্তব্য পোস্ট করা হয়নি',
         backToDashboard: '← ড্যাশবোর্ডে ফিরে যান',
+        docChecklistTitle: 'প্রয়োজনীয় কাগজপত্রের চেকলিস্ট',
+        docChecklistSub: 'আবেদনের জন্য যেসব কাগজপত্র প্রস্তুত আছে সেগুলোতে টিক দিন:',
+        readyLabel: 'প্রস্তুত',
+        compareBtn: 'তুলনা করুন',
+        compareSelected: 'নির্বাচিত দেশ তুলনা করুন',
+        compareTitle: 'পাশাপাশি দেশের তুলনা',
+        clearCompare: 'মুছুন',
+        rateBadge: '১ USD = ৳১২৫ (নমুনা হার)',
+        savedOnly: 'সংরক্ষিত',
+        savedCount: 'সংরক্ষিত',
+        settingsTitle: 'ব্যবহারকারীর পছন্দসমূহ',
+        settingsSub: 'আপনার AbroadIQ ড্যাশবোর্ডের ডিফল্ট সেটিংস পরিবর্তন করুন।',
+        defaultTrack: 'পছন্দের ধরন',
+        currentLang: 'ভাষা',
+        currencyLabel: 'মুদ্রা',
+        footerNote: 'AbroadIQ — প্রিলিমিনারি হ্যাকাথন প্রোটোটাইপ (প্রদর্শনের জন্য নমুনা তথ্য)',
         regions: {
             All: 'সব',
             Europe: 'ইউরোপ',
@@ -209,10 +241,60 @@ const TEXT = {
 
 export const LanguageProvider = ({ children }) => {
     const [lang, setLang] = useState('en')
+    const [savedCountries, setSavedCountries] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('abroadiq_saved_countries')) || []
+        } catch {
+            return []
+        }
+    })
+    const [savedAgencies, setSavedAgencies] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('abroadiq_saved_agencies')) || []
+        } catch {
+            return []
+        }
+    })
+    const [preferredTrack, setPreferredTrack] = useState(() => {
+        return localStorage.getItem('abroadiq_track') || 'Study'
+    })
+
+    useEffect(() => {
+        localStorage.setItem('abroadiq_saved_countries', JSON.stringify(savedCountries))
+    }, [savedCountries])
+
+    useEffect(() => {
+        localStorage.setItem('abroadiq_saved_agencies', JSON.stringify(savedAgencies))
+    }, [savedAgencies])
+
+    useEffect(() => {
+        localStorage.setItem('abroadiq_track', preferredTrack)
+    }, [preferredTrack])
+
     const toggleLang = () => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))
 
+    const toggleSaveCountry = (id) => {
+        setSavedCountries((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+    }
+
+    const toggleSaveAgency = (id) => {
+        setSavedAgencies((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+    }
+
     return (
-        <LanguageContext.Provider value={{ lang, toggleLang, t: TEXT[lang] }}>
+        <LanguageContext.Provider
+            value={{
+                lang,
+                toggleLang,
+                t: TEXT[lang],
+                savedCountries,
+                toggleSaveCountry,
+                savedAgencies,
+                toggleSaveAgency,
+                preferredTrack,
+                setPreferredTrack,
+            }}
+        >
             <div style={{ fontFamily: lang === 'bn' ? "'Noto Sans Bengali', sans-serif" : undefined }}>
                 {children}
             </div>

@@ -18,6 +18,22 @@ const WORKER_TRADES = [
     { id: 'skilled_tech', en: 'Skilled IT / System Engineer / Technician', bn: 'দক্ষ আইটি / সিস্টেম ইঞ্জিনিয়ার / টেকনিশিয়ান' },
 ]
 
+const STUDENT_DOCS = [
+    { id: 'passport', en: 'Valid Passport (18+ months validity)', bn: 'বৈধ পাসপোর্ট (কমপক্ষে ১৮ মাস মেয়াদ)' },
+    { id: 'transcripts', en: 'SSC, HSC & University Academic Transcripts', bn: 'এসএসসি, এইচএসসি ও বিশ্ববিদ্যালয়ের একাডেমিক ট্রান্সক্রিপ্ট' },
+    { id: 'ielts', en: 'IELTS / TOEFL / Language Proficiency Certificate', bn: 'আইইএলটিএস / টোফেল / ভাষা দক্ষতার সনদ' },
+    { id: 'solvency', en: 'Bank Solvency / Blocked Account Proof', bn: 'ব্যাংক সলভেন্সি / ব্লকড অ্যাকাউন্ট প্রমাণপত্র' },
+    { id: 'sop', en: 'Statement of Purpose (SOP) & Recommendation Letters', bn: 'স্টেটমেন্ট অব পারপাস (SOP) ও সুপারিশপত্র' },
+]
+
+const WORKER_DOCS = [
+    { id: 'passport', en: 'Valid MRP / e-Passport', bn: 'বৈধ এমআরপি / ই-পাসপোর্ট' },
+    { id: 'nid', en: 'National ID (NID) & Birth Certificate', bn: 'জাতীয় পরিচয়পত্র (NID) ও জন্ম নিবন্ধন' },
+    { id: 'medical', en: 'GAMCA / Approved Medical Fitness Certificate', bn: 'মেডিকেল ফিটনেস সার্টিফিকেট' },
+    { id: 'police', en: 'Police Clearance Certificate', bn: 'পুলিশ ক্লিয়ারেন্স সার্টিফিকেট' },
+    { id: 'trade_cert', en: 'Technical Training / Trade Experience Certificate', bn: 'কারিগরি প্রশিক্ষণ / কাজের অভিজ্ঞতার সনদ' },
+]
+
 const EMPTY_FORM = {
     biodata: '',
     education: '',
@@ -37,10 +53,16 @@ const GetReport = ({ onBack, user }) => {
     const [analyzing, setAnalyzing] = useState(false)
     const [report, setReport] = useState(null)
     const [selectedAgency, setSelectedAgency] = useState(null)
+    const [checkedDocs, setCheckedDocs] = useState(['passport'])
+
+    const toggleDoc = (id) => {
+        setCheckedDocs((prev) => (prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]))
+    }
 
     const switchType = (nextType) => {
         setApplicantType(nextType)
         setReport(null)
+        setCheckedDocs(['passport'])
         setForm({
             ...EMPTY_FORM,
             budgetBdt: nextType === 'student' ? 1400000 : 450000,
@@ -200,6 +222,11 @@ const GetReport = ({ onBack, user }) => {
 
     if (report) {
         const { isStudent, country, agencies, advantages, disadvantages } = report
+        const docList = isStudent ? STUDENT_DOCS : WORKER_DOCS
+        const readyCount = docList.filter((d) => checkedDocs.includes(d.id)).length
+        const readyDisplay = lang === 'bn' ? toBanglaDigits(readyCount) : readyCount
+        const totalDocsDisplay = lang === 'bn' ? toBanglaDigits(docList.length) : docList.length
+
         return (
             <section className="max-w-4xl mx-auto px-4 py-8">
                 <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
@@ -226,9 +253,12 @@ const GetReport = ({ onBack, user }) => {
                                 </div>
                             </div>
                         </div>
-                        <span className={`badge ${isStudent ? 'badge-primary' : 'badge-secondary'} font-semibold`}>
-                            {isStudent ? t.study : t.work}
-                        </span>
+                        <div className="flex items-center gap-2">
+                            <span className="badge badge-ghost badge-sm">{t.rateBadge}</span>
+                            <span className={`badge ${isStudent ? 'badge-primary' : 'badge-secondary'} font-semibold`}>
+                                {isStudent ? t.study : t.work}
+                            </span>
+                        </div>
                     </div>
 
                     <div className="rounded-2xl bg-accent/30 border border-accent p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -262,7 +292,7 @@ const GetReport = ({ onBack, user }) => {
                         </div>
                     </div>
 
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-5 md:grid-cols-2 mb-6">
                         <div className="rounded-2xl bg-success/15 border border-success/30 p-5">
                             <h3 className="font-bold text-lg text-success mb-3">✓ {t.advantages}</h3>
                             <ul className="space-y-2.5 text-sm list-disc pl-4">
@@ -279,6 +309,48 @@ const GetReport = ({ onBack, user }) => {
                                     <li key={idx}>{item}</li>
                                 ))}
                             </ul>
+                        </div>
+                    </div>
+
+                    {/* Interactive Document Readiness Checklist */}
+                    <div className="rounded-2xl bg-base-200 p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div>
+                                <h3 className="font-bold text-base sm:text-lg">{t.docChecklistTitle}</h3>
+                                <p className="text-xs opacity-70">{t.docChecklistSub}</p>
+                            </div>
+                            <span className="badge badge-primary font-bold">
+                                {readyDisplay}/{totalDocsDisplay} {t.readyLabel}
+                            </span>
+                        </div>
+                        <progress
+                            className="progress progress-primary w-full mb-4"
+                            value={readyCount}
+                            max={docList.length}
+                        ></progress>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                            {docList.map((doc) => {
+                                const isChecked = checkedDocs.includes(doc.id)
+                                return (
+                                    <label
+                                        key={doc.id}
+                                        className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${isChecked
+                                                ? 'bg-primary/10 border-primary/40'
+                                                : 'bg-base-100 border-base-300'
+                                            }`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            className="checkbox checkbox-primary checkbox-sm"
+                                            checked={isChecked}
+                                            onChange={() => toggleDoc(doc.id)}
+                                        />
+                                        <span className={`text-xs sm:text-sm ${isChecked ? 'line-through opacity-75' : ''}`}>
+                                            {doc[lang]}
+                                        </span>
+                                    </label>
+                                )
+                            })}
                         </div>
                     </div>
                 </div>
@@ -382,7 +454,6 @@ const GetReport = ({ onBack, user }) => {
                     </button>
                 </div>
 
-                {/* Student vs Worker Toggle */}
                 <div className="mb-6">
                     <div className="text-xs font-bold uppercase opacity-70 mb-2">
                         {lang === 'bn' ? 'আবেদনকারীর ধরন নির্বাচন করুন' : 'Select Applicant Category'}

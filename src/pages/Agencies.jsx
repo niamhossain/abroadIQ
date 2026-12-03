@@ -7,11 +7,16 @@ import { AGENCIES } from '../data/agencies'
 import { COUNTRIES, toBanglaDigits } from '../data/countries'
 
 const Agencies = () => {
-    const { lang, t } = useLang()
+    const { lang, t, savedAgencies, toggleSaveAgency } = useLang()
     const [country, setCountry] = useState('all')
+    const [savedOnly, setSavedOnly] = useState(false)
     const [selectedAgency, setSelectedAgency] = useState(null)
 
-    const list = AGENCIES.filter((a) => country === 'all' || a.countries.includes(country))
+    const list = AGENCIES.filter(
+        (a) =>
+            (country === 'all' || a.countries.includes(country)) &&
+            (!savedOnly || savedAgencies.includes(a.id))
+    )
     const nameOf = (id) => COUNTRIES.find((c) => c.id === id)?.name[lang]
 
     return (
@@ -31,6 +36,13 @@ const Agencies = () => {
                         {c.name[lang]}
                     </button>
                 ))}
+                <button
+                    type="button"
+                    onClick={() => setSavedOnly((p) => !p)}
+                    className={`btn rounded-full ${savedOnly ? 'btn-accent' : 'btn-outline border-base-300 bg-base-100'}`}
+                >
+                    ♥ {t.savedOnly} ({lang === 'bn' ? toBanglaDigits(savedAgencies.length) : savedAgencies.length})
+                </button>
             </div>
 
             <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start">
@@ -38,21 +50,32 @@ const Agencies = () => {
                     const ratingStr = lang === 'bn' ? toBanglaDigits(a.rating) : a.rating
                     const posRevStr = lang === 'bn' ? toBanglaDigits(a.positiveReviews) : a.positiveReviews
                     const totRevStr = lang === 'bn' ? toBanglaDigits(a.totalReviews) : a.totalReviews
+                    const isSaved = savedAgencies.includes(a.id)
 
                     return (
                         <HoverCard
                             key={a.id}
                             front={
                                 <>
-                                    <div className="flex justify-between items-center">
+                                    <div className="flex justify-between items-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-secondary text-secondary-content grid place-items-center font-bold text-lg">
                                             {a.name.en.replace(/[^A-Za-z]/g, '').charAt(0) || 'A'}
                                         </div>
-                                        {a.rating > 0 && (
-                                            <span className="badge badge-warning badge-sm font-bold">
-                                                ★ {ratingStr}/5 ({posRevStr}/{totRevStr})
-                                            </span>
-                                        )}
+                                        <div className="flex items-center gap-1">
+                                            {a.rating > 0 && (
+                                                <span className="badge badge-warning badge-sm font-bold">
+                                                    ★ {ratingStr}/5 ({posRevStr}/{totRevStr})
+                                                </span>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSaveAgency(a.id)}
+                                                className={`btn btn-sm btn-circle btn-ghost text-lg ${isSaved ? 'text-error' : 'opacity-50'}`}
+                                                aria-label="Save agency"
+                                            >
+                                                {isSaved ? '♥' : '♡'}
+                                            </button>
+                                        </div>
                                     </div>
                                     <div className="text-xl font-bold">{a.name[lang]}</div>
                                     <div className="text-sm opacity-70">{a.area[lang]} · {a.dist[lang]} {t.away}</div>
