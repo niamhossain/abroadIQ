@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
-import { bdt, COUNTRIES, REGIONS, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, COUNTRIES, REGIONS, studyCost, toBanglaDigits } from '../data/countries'
 import CompareModal from './CompareModal'
 import CountryDetail from './CountryDetail'
 
@@ -116,10 +116,11 @@ const Explorer = ({ mode }) => {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1fr_380px] items-start">
-                <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
+                <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(235px,1fr))]">
                     {list.map((c) => {
                         const isSaved = savedCountries.includes(c.id)
                         const isComparing = compareIds.includes(c.id)
+                        const rangePair = study ? c.studyRange : c.salaryRange
                         return (
                             <div
                                 key={c.id}
@@ -158,9 +159,9 @@ const Explorer = ({ mode }) => {
                                 </div>
                                 <div className="text-xl font-bold">{c.name[lang]}</div>
                                 <div className="text-sm opacity-70">{t.regions[c.region]} · {c.lang[lang]}</div>
-                                <div>
-                                    <b>~{bdt(value(c), lang)}</b>{' '}
-                                    <span className="opacity-70 text-sm">{study ? t.perYearStudy : t.perYearSalary}</span>
+                                <div className="pt-1">
+                                    <div className="text-sm sm:text-base font-bold">{bdtRange(rangePair, lang)}</div>
+                                    <div className="opacity-70 text-xs">{study ? t.perYearStudy : t.perYearSalary}</div>
                                 </div>
                             </div>
                         )

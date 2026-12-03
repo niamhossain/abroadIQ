@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
 import { AGENCIES } from '../data/agencies'
-import { bdt, living, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, living, studyCost, toBanglaDigits } from '../data/countries'
 import AgencyContactModal from './AgencyContactModal'
 
 const CountryDetail = ({ c, mode }) => {
@@ -32,7 +32,14 @@ const CountryDetail = ({ c, mode }) => {
             </div>
 
             <div>
-                <h4 className="font-bold mb-2">{study ? t.yearlyCost : t.yearlyLiving}</h4>
+                <div className="flex justify-between items-baseline gap-2 mb-2">
+                    <h4 className="font-bold">{study ? t.yearlyCost : t.yearlyLiving}</h4>
+                    {study && (
+                        <span className="text-xs font-semibold text-primary">
+                            {bdtRange(c.studyRange, lang)}
+                        </span>
+                    )}
+                </div>
                 <div className="flex h-3.5 rounded-full overflow-hidden gap-0.5 bg-base-200">
                     {parts.map((p) => (
                         <div key={p.label} className={p.bar} style={{ flex: `${p.amt} 1 0` }} />
@@ -50,7 +57,7 @@ const CountryDetail = ({ c, mode }) => {
                     ))}
                     <li className="flex justify-between border-t border-base-300 pt-2 text-base">
                         <b>{t.totalYear}</b>
-                        <b>{bdt(total, lang)}</b>
+                        <b>~{bdt(total, lang)}</b>
                     </li>
                 </ul>
             </div>
@@ -59,8 +66,10 @@ const CountryDetail = ({ c, mode }) => {
                 <div className="text-xs font-bold tracking-wide">
                     {study ? t.earningPartTime : t.earningFullTime}
                 </div>
-                <div className="text-3xl font-bold my-1">
-                    {study ? `~${bdt(c.partTime, lang)} ${t.perMonth}` : `~${bdt(c.salary, lang)} ${t.perYear}`}
+                <div className="text-xl sm:text-2xl font-bold my-1">
+                    {study
+                        ? `~${bdt(c.partTime, lang)} ${t.perMonth}`
+                        : `${bdtRange(c.salaryRange, lang)} ${t.perYear}`}
                 </div>
                 <p className="text-sm">
                     {study
@@ -68,8 +77,8 @@ const CountryDetail = ({ c, mode }) => {
                             ? `পার্ট-টাইম, সপ্তাহে প্রায় ${hrsDisplay} ঘণ্টা পর্যন্ত। বছরে জীবনযাত্রার খরচের ~${covDisplay}% পর্যন্ত মেটাতে পারে।`
                             : `Part-time, up to about ${hrsDisplay} hrs a week. Could cover ~${covDisplay}% of living costs over a year.`
                         : lang === 'bn'
-                            ? `কর দেওয়ার আগে। জীবনযাত্রার খরচ বাদে বছরে প্রায় ${bdt(Math.max(0, c.salary - living(c)), lang)} সঞ্চয় থাকতে পারে।`
-                            : `Before tax. About ${bdt(Math.max(0, c.salary - living(c)), lang)} left after living costs.`}
+                            ? `দক্ষতা ও অভিজ্ঞতা অনুযায়ী বেতন পরিবর্তিত হয়। প্রোফাইল অনুযায়ী নির্দিষ্ট হিসাব দেখতে Get Report ব্যবহার করুন।`
+                            : `Varies by skill & experience. Use Get Report for a personalized estimate based on your profile.`}
                 </p>
             </div>
 

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import HoverCard from '../components/HoverCard'
 import { useLang } from '../context/LanguageContext'
-import { bdt, COUNTRIES, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, COUNTRIES, toBanglaDigits } from '../data/countries'
 
 const Stat = ({ label, value }) => (
     <div className="bg-base-200 rounded-box p-3">
         <div className="text-xs opacity-70">{label}</div>
-        <div className="font-semibold">{value}</div>
+        <div className="font-semibold text-xs sm:text-sm">{value}</div>
     </div>
 )
 
@@ -35,7 +35,7 @@ const Countries = () => {
             </div>
             <p className="opacity-70 mb-8">{t.countriesSubtitle}</p>
 
-            <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(250px,1fr))] items-start">
+            <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(265px,1fr))] items-start">
                 {list.map((c) => {
                     const isSaved = savedCountries.includes(c.id)
                     return (
@@ -56,16 +56,21 @@ const Countries = () => {
                                     </div>
                                     <div className="text-2xl font-bold">{c.name[lang]}</div>
                                     <div className="text-sm opacity-70">{t.regions[c.region]} · {c.lang[lang]}</div>
+                                    <div className="text-xs font-semibold text-primary mt-1">
+                                        {bdtRange(c.salaryRange, lang)} {t.perYearSalary}
+                                    </div>
                                 </>
                             }
                             back={
                                 <>
                                     <p className="text-sm">{c.note[lang]}</p>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <Stat label={t.studyPerYear} value={`~${bdt(studyCost(c), lang)}`} />
-                                        <Stat label={t.salaryPerYear} value={`~${bdt(c.salary, lang)}`} />
-                                        <Stat label={t.studentVisa} value={`~${bdt(c.visa, lang)}`} />
-                                        <Stat label={t.mainIntake} value={c.intake[lang]} />
+                                    <div className="grid grid-cols-1 gap-2">
+                                        <Stat label={t.studyPerYear} value={bdtRange(c.studyRange, lang)} />
+                                        <Stat label={t.salaryPerYear} value={bdtRange(c.salaryRange, lang)} />
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <Stat label={t.studentVisa} value={`~${bdt(c.visa, lang)}`} />
+                                            <Stat label={t.mainIntake} value={c.intake[lang]} />
+                                        </div>
                                     </div>
                                     <Link to="/agencies" className="btn btn-primary btn-sm rounded-full">{t.findAgencies}</Link>
                                 </>

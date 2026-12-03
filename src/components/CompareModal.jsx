@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useLang } from '../context/LanguageContext'
-import { bdt, living, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, living, toBanglaDigits } from '../data/countries'
 
 const CompareModal = ({ countries, onClose }) => {
     const { lang, t } = useLang()
@@ -10,10 +10,10 @@ const CompareModal = ({ countries, onClose }) => {
     const [c1, c2] = countries
 
     const rows = [
-        { label: t.studyPerYear, v1: `~${bdt(studyCost(c1), lang)}`, v2: `~${bdt(studyCost(c2), lang)}` },
+        { label: t.studyPerYear, v1: bdtRange(c1.studyRange, lang), v2: bdtRange(c2.studyRange, lang) },
         { label: t.yearlyLiving, v1: `~${bdt(living(c1), lang)}`, v2: `~${bdt(living(c2), lang)}` },
         { label: t.tuition, v1: `~${bdt(c1.tuition, lang)}`, v2: `~${bdt(c2.tuition, lang)}` },
-        { label: t.salaryPerYear, v1: `~${bdt(c1.salary, lang)}`, v2: `~${bdt(c2.salary, lang)}` },
+        { label: t.salaryPerYear, v1: bdtRange(c1.salaryRange, lang), v2: bdtRange(c2.salaryRange, lang) },
         {
             label: t.earningPartTime,
             v1: `~${bdt(c1.partTime, lang)} ${t.perMonth} (${lang === 'bn' ? toBanglaDigits(c1.hrs) : c1.hrs}h)`,
