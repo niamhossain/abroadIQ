@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
-import { bdt, bdtRange, COUNTRIES, REGIONS, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, COUNTRIES, REGIONS } from '../data/countries'
 import CompareModal from './CompareModal'
 import CountryDetail from './CountryDetail'
 
@@ -15,7 +15,7 @@ const Chip = ({ active, onClick, children }) => (
 )
 
 const Explorer = ({ mode }) => {
-    const { lang, t, savedCountries, toggleSaveCountry } = useLang()
+    const { lang, num, t, savedCountries, toggleSaveCountry } = useLang()
     const study = mode === 'study'
     const [region, setRegion] = useState('All')
     const [budget, setBudget] = useState('any')
@@ -48,21 +48,20 @@ const Explorer = ({ mode }) => {
         ],
     }
 
-    const value = (c) => (study ? studyCost(c) : c.salary)
     const range = budgets[mode].find((b) => b.id === budget)
     const list = COUNTRIES.filter((c) => {
-        const v = value(c)
+        const [minVal, maxVal] = study ? c.studyRange : c.salaryRange
+        const matchesMin = range.min === undefined || maxVal >= range.min
+        const matchesMax = range.max === undefined || minVal < range.max
         return (
             (region === 'All' || c.region === region) &&
-            (range.min === undefined || v >= range.min) &&
-            (range.max === undefined || v < range.max) &&
+            matchesMin &&
+            matchesMax &&
             (!savedOnly || savedCountries.includes(c.id))
         )
     })
     const selected = list.find((c) => c.id === selId) || list[0]
     const comparedCountries = compareIds.map((id) => COUNTRIES.find((c) => c.id === id)).filter(Boolean)
-
-    const countDisplay = lang === 'bn' ? toBanglaDigits(list.length) : list.length
 
     return (
         <section id="explore" className="max-w-6xl mx-auto px-4 py-14">
@@ -71,7 +70,7 @@ const Explorer = ({ mode }) => {
                 <span className="badge badge-outline badge-sm font-medium">{t.rateBadge}</span>
             </div>
             <p className="opacity-70 mb-6">
-                {countDisplay} {t.matchText}
+                {num(list.length)} {t.matchText}
             </p>
 
             <div className="flex flex-wrap gap-2 mb-3">
@@ -79,7 +78,7 @@ const Explorer = ({ mode }) => {
                     <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{t.regions[r]}</Chip>
                 ))}
                 <Chip active={savedOnly} onClick={() => setSavedOnly((p) => !p)}>
-                    ♥ {t.savedOnly} ({lang === 'bn' ? toBanglaDigits(savedCountries.length) : savedCountries.length})
+                    ♥ {t.savedOnly} ({num(savedCountries.length)})
                 </Chip>
             </div>
 

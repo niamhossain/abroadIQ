@@ -11,6 +11,7 @@ const TEXT = {
         profile: 'Profile',
         settings: 'Settings',
         signOut: 'Sign out',
+        themeLabel: 'Theme',
         study: 'Study',
         work: 'Work',
         studyBadge: 'Study abroad, planned properly',
@@ -39,7 +40,7 @@ const TEXT = {
         food: 'Food',
         transport: 'Transport',
         other: 'Other',
-        totalYear: 'Total / year',
+        totalYear: 'Total / year (Typical)',
         earningPartTime: 'EARNING POTENTIAL (PART-TIME)',
         earningFullTime: 'EARNING POTENTIAL (FULL-TIME)',
         perMonth: '/ month',
@@ -62,6 +63,7 @@ const TEXT = {
         helpsWith: 'Helps with',
         noAgencies: 'No agencies for this country yet.',
         welcomeBack: 'Welcome back,',
+        userName: 'Niam Hossain',
         dashboardSub: 'Choose an action below to plan your study or career abroad.',
         getReport: 'Get Report',
         getReportDesc: 'AI career & country match based on your profile and budget',
@@ -128,6 +130,7 @@ const TEXT = {
         profile: 'প্রোফাইল',
         settings: 'সেটিংস',
         signOut: 'সাইন আউট',
+        themeLabel: 'থিম',
         study: 'পড়াশোনা',
         work: 'কাজ',
         studyBadge: 'বিদেশে পড়াশোনা, সঠিক পরিকল্পনায়',
@@ -156,7 +159,7 @@ const TEXT = {
         food: 'খাবার',
         transport: 'যাতায়াত',
         other: 'অন্যান্য',
-        totalYear: 'মোট / বছর',
+        totalYear: 'মোট / বছর (গড় নমুনা)',
         earningPartTime: 'আয়ের সম্ভাবনা (পার্ট-টাইম)',
         earningFullTime: 'আয়ের সম্ভাবনা (ফুল-টাইম)',
         perMonth: '/ মাস',
@@ -179,6 +182,7 @@ const TEXT = {
         helpsWith: 'সহায়তা করে',
         noAgencies: 'এই দেশের জন্য এখনো কোনো এজেন্সি নেই।',
         welcomeBack: 'স্বাগতম,',
+        userName: 'নিয়াম হোসেন',
         dashboardSub: 'বিদেশে পড়াশোনা বা ক্যারিয়ার পরিকল্পনার জন্য নিচের অপশন বেছে নিন।',
         getReport: 'রিপোর্ট পান',
         getReportDesc: 'আপনার প্রোফাইল ও বাজেট অনুযায়ী এআই দেশ ও ক্যারিয়ার পরামর্শ',
@@ -242,6 +246,9 @@ const TEXT = {
 
 export const LanguageProvider = ({ children }) => {
     const [lang, setLang] = useState('en')
+    const [theme, setTheme] = useState(() => localStorage.getItem('abroadiq_theme') || 'forest')
+    const [homeResetKey, setHomeResetKey] = useState(0)
+
     const [savedCountries, setSavedCountries] = useState(() => {
         try {
             return JSON.parse(localStorage.getItem('abroadiq_saved_countries')) || []
@@ -261,6 +268,11 @@ export const LanguageProvider = ({ children }) => {
     })
 
     useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme)
+        localStorage.setItem('abroadiq_theme', theme)
+    }, [theme])
+
+    useEffect(() => {
         localStorage.setItem('abroadiq_saved_countries', JSON.stringify(savedCountries))
     }, [savedCountries])
 
@@ -273,6 +285,8 @@ export const LanguageProvider = ({ children }) => {
     }, [preferredTrack])
 
     const toggleLang = () => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))
+    const toggleTheme = () => setTheme((prev) => (prev === 'forest' ? 'emerald' : 'forest'))
+    const resetHome = () => setHomeResetKey((k) => k + 1)
 
     const num = (value) => (lang === 'bn' ? toBanglaDigits(value) : String(value))
 
@@ -289,6 +303,10 @@ export const LanguageProvider = ({ children }) => {
             value={{
                 lang,
                 toggleLang,
+                theme,
+                toggleTheme,
+                homeResetKey,
+                resetHome,
                 num,
                 t: TEXT[lang],
                 savedCountries,

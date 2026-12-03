@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
 import { AGENCIES } from '../data/agencies'
-import { bdt, COUNTRIES, living, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, COUNTRIES, living, studyCost } from '../data/countries'
 import AgencyContactModal from './AgencyContactModal'
 
 const STUDENT_SPECIALIZATIONS = [
@@ -47,7 +47,7 @@ const EMPTY_FORM = {
 }
 
 const GetReport = ({ onBack, user }) => {
-    const { lang, t } = useLang()
+    const { lang, num, t } = useLang()
     const [applicantType, setApplicantType] = useState('student')
     const [form, setForm] = useState(EMPTY_FORM)
     const [analyzing, setAnalyzing] = useState(false)
@@ -167,7 +167,7 @@ const GetReport = ({ onBack, user }) => {
                         `বাৎসরিক পড়াশোনা ও জীবনযাত্রার আনুমানিক খরচ (~${bdt(studyCost(country), 'bn')}) আপনার ${bdt(budgetUsd, 'bn')} বাজেটের সাথে সামঞ্জস্যপূর্ণ।`,
                         form.cocurricular
                             ? `আপনার সহ-শিক্ষা কার্যক্রম (${form.cocurricular}) স্কলারশিপ ও বিশ্ববিদ্যালয়ে ভর্তির সুযোগ বাড়াবে।`
-                            : `পড়াশোনা শেষে কাজের সুযোগ (${country.workVisa.bn}) এবং সপ্তাহে ${toBanglaDigits(country.hrs)} ঘণ্টা পার্ট-টাইম কাজের সুবিধা রয়েছে।`,
+                            : `পড়াশোনা শেষে কাজের সুযোগ (${country.workVisa.bn}) এবং সপ্তাহে ${num(country.hrs)} ঘণ্টা পার্ট-টাইম কাজের সুবিধা রয়েছে।`,
                     ],
                 }
                 : {
@@ -224,8 +224,6 @@ const GetReport = ({ onBack, user }) => {
         const { isStudent, country, agencies, advantages, disadvantages } = report
         const docList = isStudent ? STUDENT_DOCS : WORKER_DOCS
         const readyCount = docList.filter((d) => checkedDocs.includes(d.id)).length
-        const readyDisplay = lang === 'bn' ? toBanglaDigits(readyCount) : readyCount
-        const totalDocsDisplay = lang === 'bn' ? toBanglaDigits(docList.length) : docList.length
 
         return (
             <section className="max-w-4xl mx-auto px-4 py-8">
@@ -312,7 +310,6 @@ const GetReport = ({ onBack, user }) => {
                         </div>
                     </div>
 
-                    {/* Interactive Document Readiness Checklist */}
                     <div className="rounded-2xl bg-base-200 p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div>
@@ -320,7 +317,7 @@ const GetReport = ({ onBack, user }) => {
                                 <p className="text-xs opacity-70">{t.docChecklistSub}</p>
                             </div>
                             <span className="badge badge-primary font-bold">
-                                {readyDisplay}/{totalDocsDisplay} {t.readyLabel}
+                                {num(readyCount)}/{num(docList.length)} {t.readyLabel}
                             </span>
                         </div>
                         <progress
@@ -359,9 +356,7 @@ const GetReport = ({ onBack, user }) => {
                     <h2 className="text-2xl font-bold mb-4">{t.trustedAgenciesTitle}</h2>
                     <div className="grid gap-5 md:grid-cols-2">
                         {agencies.map((a) => {
-                            const ratingStr = lang === 'bn' ? toBanglaDigits(a.rating) : a.rating
-                            const posRevStr = lang === 'bn' ? toBanglaDigits(a.positiveReviews) : a.positiveReviews
-                            const totRevStr = lang === 'bn' ? toBanglaDigits(a.totalReviews) : a.totalReviews
+                            const totalRev = typeof a.totalReviews === 'object' ? a.totalReviews[lang] : num(a.totalReviews)
 
                             return (
                                 <div key={a.id} className="card bg-base-100 border border-base-300 shadow-sm p-5 flex flex-col justify-between gap-4">
@@ -373,7 +368,7 @@ const GetReport = ({ onBack, user }) => {
                                             </div>
                                             {a.rating > 0 && (
                                                 <span className="badge badge-warning font-bold">
-                                                    ★ {ratingStr}/5 ({posRevStr}/{totRevStr} {t.reviewsLabel})
+                                                    ★ {num(a.rating)}/{num(5)} ({num(a.positiveReviews)}/{totalRev} {t.reviewsLabel})
                                                 </span>
                                             )}
                                         </div>

@@ -6,13 +6,10 @@ import Study from '../components/Study'
 import Work from '../components/Work'
 import { useLang } from '../context/LanguageContext'
 
-const USER_PROFILE = {
-    name: 'Niam Hossain',
-    photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Niam',
-}
+const USER_PHOTO = 'https://api.dicebear.com/9.x/avataaars/svg?seed=Niam'
 
 const Home = () => {
-    const { t, preferredTrack } = useLang()
+    const { t, preferredTrack, homeResetKey } = useLang()
     const navigate = useNavigate()
     const [select, setSelect] = useState(preferredTrack)
     const [activeTool, setActiveTool] = useState('dashboard')
@@ -21,8 +18,17 @@ const Home = () => {
         setSelect(preferredTrack)
     }, [preferredTrack])
 
+    useEffect(() => {
+        setActiveTool('dashboard')
+    }, [homeResetKey])
+
+    const userProfile = {
+        name: t.userName,
+        photo: USER_PHOTO,
+    }
+
     if (activeTool === 'report') {
-        return <GetReport user={USER_PROFILE} onBack={() => setActiveTool('dashboard')} />
+        return <GetReport user={userProfile} onBack={() => setActiveTool('dashboard')} />
     }
 
     return (
@@ -30,13 +36,13 @@ const Home = () => {
             <section className="max-w-6xl mx-auto px-3 sm:px-4 pt-6 sm:pt-8">
                 <div className="flex items-center gap-4 mb-6">
                     <img
-                        src={USER_PROFILE.photo}
-                        alt={USER_PROFILE.name}
+                        src={userProfile.photo}
+                        alt={userProfile.name}
                         className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-primary bg-base-200 object-cover"
                     />
                     <div>
                         <p className="text-xs sm:text-sm opacity-70">{t.welcomeBack}</p>
-                        <h2 className="text-xl sm:text-2xl font-bold">{USER_PROFILE.name}</h2>
+                        <h2 className="text-xl sm:text-2xl font-bold">{userProfile.name}</h2>
                         <p className="text-xs sm:text-sm opacity-70 hidden sm:block">{t.dashboardSub}</p>
                     </div>
                 </div>

@@ -6,11 +6,11 @@ import SettingsModal from './SettingsModal'
 const item = ({ isActive }) => (isActive ? 'menu-active' : '')
 
 const Navbar = ({ handleLogin }) => {
-    const { lang, toggleLang, t } = useLang()
+    const { lang, toggleLang, theme, toggleTheme, resetHome, t } = useLang()
     const [settingsOpen, setSettingsOpen] = useState(false)
 
     const links = [
-        { to: '/', label: t.home },
+        { to: '/', label: t.home, onClick: resetHome },
         { to: '/countries', label: t.countries },
         { to: '/agencies', label: t.agencies },
     ]
@@ -18,6 +18,8 @@ const Navbar = ({ handleLogin }) => {
     const handleLogout = () => {
         handleLogin(null, null)
     }
+
+    const isLight = theme === 'emerald'
 
     return (
         <>
@@ -31,7 +33,11 @@ const Navbar = ({ handleLogin }) => {
                         </div>
                         <ul tabIndex={-1} className="menu menu-sm dropdown-content bg-base-100 rounded-box z-20 mt-3 w-56 p-3 shadow gap-1">
                             {links.map((l) => (
-                                <li key={l.to}><NavLink to={l.to} end={l.to === '/'} className={item}>{l.label}</NavLink></li>
+                                <li key={l.to}>
+                                    <NavLink to={l.to} end={l.to === '/'} onClick={l.onClick} className={item}>
+                                        {l.label}
+                                    </NavLink>
+                                </li>
                             ))}
                             <div className="divider my-1 sm:hidden"></div>
                             <li className="sm:hidden">
@@ -48,14 +54,20 @@ const Navbar = ({ handleLogin }) => {
                             </li>
                             <li className="sm:hidden">
                                 <div className="flex justify-between items-center py-1">
-                                    <span className="text-xs font-semibold">Theme</span>
-                                    <input type="checkbox" value="emerald" className="toggle toggle-xs theme-controller" />
+                                    <span className="text-xs font-semibold">{t.themeLabel}</span>
+                                    <input
+                                        type="checkbox"
+                                        className="toggle toggle-xs"
+                                        checked={isLight}
+                                        onChange={toggleTheme}
+                                        aria-label="Toggle theme"
+                                    />
                                 </div>
                             </li>
                         </ul>
                     </div>
 
-                    <NavLink to="/" className="text-base sm:text-xl xl:text-2xl font-bold whitespace-nowrap">
+                    <NavLink to="/" onClick={resetHome} className="text-base sm:text-xl xl:text-2xl font-bold whitespace-nowrap">
                         <span className="text-amber-600">Abroad</span>
                         <span className="text-indigo-400">IQ</span>
                     </NavLink>
@@ -64,7 +76,11 @@ const Navbar = ({ handleLogin }) => {
                 <div className="navbar-center hidden lg:flex">
                     <ul className="menu menu-horizontal px-1 gap-1">
                         {links.map((l) => (
-                            <li key={l.to}><NavLink to={l.to} end={l.to === '/'} className={item}>{l.label}</NavLink></li>
+                            <li key={l.to}>
+                                <NavLink to={l.to} end={l.to === '/'} onClick={l.onClick} className={item}>
+                                    {l.label}
+                                </NavLink>
+                            </li>
                         ))}
                     </ul>
                 </div>
@@ -86,7 +102,13 @@ const Navbar = ({ handleLogin }) => {
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
-                        <input type="checkbox" value="emerald" className="toggle toggle-sm theme-controller" />
+                        <input
+                            type="checkbox"
+                            className="toggle toggle-sm"
+                            checked={isLight}
+                            onChange={toggleTheme}
+                            aria-label="Toggle theme"
+                        />
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <circle cx="12" cy="12" r="5" />
                             <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />

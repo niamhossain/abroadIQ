@@ -7,7 +7,7 @@ export const AGENCIES = [
         countries: ['de', 'hu'],
         rating: 4.43,
         positiveReviews: 992,
-        totalReviews: '1.2k',
+        totalReviews: { en: '1.2k', bn: '১.২ হাজার' },
         contactInfo: {
             phone: '+880 17XX-XXXXXX',
             email: 'info@agency-demo1.com',
@@ -38,7 +38,7 @@ export const AGENCIES = [
         countries: ['ca', 'au'],
         rating: 4.61,
         positiveReviews: 810,
-        totalReviews: '950',
+        totalReviews: { en: '950', bn: '৯৫০' },
         contactInfo: {
             phone: '+880 18XX-XXXXXX',
             email: 'contact@agency-demo2.com',
@@ -69,7 +69,7 @@ export const AGENCIES = [
         countries: ['my', 'jp'],
         rating: 4.28,
         positiveReviews: 415,
-        totalReviews: '520',
+        totalReviews: { en: '520', bn: '৫২০' },
         contactInfo: {
             phone: '+880 19XX-XXXXXX',
             email: 'support@agency-demo3.com',
@@ -100,7 +100,7 @@ export const AGENCIES = [
         countries: ['de', 'ca', 'au'],
         rating: 0,
         positiveReviews: 0,
-        totalReviews: '0',
+        totalReviews: { en: '0', bn: '০' },
         contactInfo: {
             phone: '+880 16XX-XXXXXX',
             email: 'hello@agency-demo4.com',

@@ -4,10 +4,10 @@ import AgencyContactModal from '../components/AgencyContactModal'
 import HoverCard from '../components/HoverCard'
 import { useLang } from '../context/LanguageContext'
 import { AGENCIES } from '../data/agencies'
-import { COUNTRIES, toBanglaDigits } from '../data/countries'
+import { COUNTRIES } from '../data/countries'
 
 const Agencies = () => {
-    const { lang, t, savedAgencies, toggleSaveAgency } = useLang()
+    const { lang, num, t, savedAgencies, toggleSaveAgency } = useLang()
     const [country, setCountry] = useState('all')
     const [savedOnly, setSavedOnly] = useState(false)
     const [selectedAgency, setSelectedAgency] = useState(null)
@@ -41,16 +41,14 @@ const Agencies = () => {
                     onClick={() => setSavedOnly((p) => !p)}
                     className={`btn rounded-full ${savedOnly ? 'btn-accent' : 'btn-outline border-base-300 bg-base-100'}`}
                 >
-                    ♥ {t.savedOnly} ({lang === 'bn' ? toBanglaDigits(savedAgencies.length) : savedAgencies.length})
+                    ♥ {t.savedOnly} ({num(savedAgencies.length)})
                 </button>
             </div>
 
             <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start">
                 {list.map((a) => {
-                    const ratingStr = lang === 'bn' ? toBanglaDigits(a.rating) : a.rating
-                    const posRevStr = lang === 'bn' ? toBanglaDigits(a.positiveReviews) : a.positiveReviews
-                    const totRevStr = lang === 'bn' ? toBanglaDigits(a.totalReviews) : a.totalReviews
                     const isSaved = savedAgencies.includes(a.id)
+                    const totalRev = typeof a.totalReviews === 'object' ? a.totalReviews[lang] : num(a.totalReviews)
 
                     return (
                         <HoverCard
@@ -64,7 +62,7 @@ const Agencies = () => {
                                         <div className="flex items-center gap-1">
                                             {a.rating > 0 && (
                                                 <span className="badge badge-warning badge-sm font-bold">
-                                                    ★ {ratingStr}/5 ({posRevStr}/{totRevStr})
+                                                    ★ {num(a.rating)}/{num(5)} ({num(a.positiveReviews)}/{totalRev})
                                                 </span>
                                             )}
                                             <button

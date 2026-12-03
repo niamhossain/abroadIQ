@@ -8,6 +8,7 @@ const AgencyContactModal = ({ agency, onClose }) => {
     if (!agency) return null
 
     const nameOf = (id) => COUNTRIES.find((c) => c.id === id)?.name[lang]
+    const totalRev = typeof agency.totalReviews === 'object' ? agency.totalReviews[lang] : num(agency.totalReviews)
 
     return createPortal(
         <div
@@ -40,7 +41,7 @@ const AgencyContactModal = ({ agency, onClose }) => {
                 {agency.rating > 0 && (
                     <div className="mt-3">
                         <span className="badge badge-warning font-bold">
-                            ★ {num(agency.rating)}/{num(5)} ({num(agency.positiveReviews)}/{num(agency.totalReviews)} {t.reviewsLabel})
+                            ★ {num(agency.rating)}/{num(5)} ({num(agency.positiveReviews)}/{totalRev} {t.reviewsLabel})
                         </span>
                     </div>
                 )}
