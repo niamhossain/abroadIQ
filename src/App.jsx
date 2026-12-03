@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import Login from './components/Login'
 import Navbar from './components/Navbar';
+import HeroBanner from './components/HeroBanner';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -18,6 +19,7 @@ function App() {
       {loggedIn ?
         <>
           <Navbar handleLogin={handleLogin}></Navbar>
+          <HeroBanner></HeroBanner>
         </>
         :
         <Login handleLogin={handleLogin}></Login>
