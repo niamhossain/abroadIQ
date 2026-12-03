@@ -3,6 +3,7 @@ import './App.css'
 import Login from './components/Login'
 import Navbar from './components/Navbar';
 import HeroBanner from './components/HeroBanner';
+import QuickChecklist from './components/QuickChecklist';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -20,6 +21,7 @@ function App() {
         <>
           <Navbar handleLogin={handleLogin}></Navbar>
           <HeroBanner></HeroBanner>
+          <QuickChecklist></QuickChecklist>
         </>
         :
         <Login handleLogin={handleLogin}></Login>

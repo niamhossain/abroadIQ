@@ -1,11 +1,13 @@
 import React from 'react';
 
-const quickChecklist = () => {
+const QuickChecklist = () => {
     return (
-        <div>
+        <div className="join rounded-full m-8">
+            <button className='btn join-item'>Study</button>
+            <button className='btn join-item'>Abroad</button>
 
         </div>
     );
 };
 
-export default quickChecklist;
+export default QuickChecklist;
