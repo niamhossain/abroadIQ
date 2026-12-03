@@ -20,7 +20,7 @@ const Navbar = ({ handleLogin }) => {
                         </li>
                     </ul>
                 </div>
-                <a className="text-xl hover:cursor-pointer"><span className='text-amber-600 ml-4'>Abroad</span><span className='text-indigo-400'>Checker</span></a>
+                <a className="text-xs min-[350px]:text-base sm:text-xl xl:text-2xl"><span className='text-amber-600 ml-1  sm:ml-4'>Abroad</span><span className='text-indigo-400'>Checker</span></a>
             </div>
             <div className="navbar-center hidden lg:flex">
                 <ul className="menu menu-horizontal px-1">
@@ -31,11 +31,10 @@ const Navbar = ({ handleLogin }) => {
                 </ul>
             </div>
             <div className="navbar-end">
-                <label className="flex cursor-pointer gap-2">
+                <label className="flex cursor-pointer gap-1 sm:gap-2 scale-75 min-[350px]:scale-100">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        className='h-3 w-3 sm:h-5 sm:w-5'
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -49,8 +48,7 @@ const Navbar = ({ handleLogin }) => {
                     <input type="checkbox" value="dark" className="toggle theme-controller" />
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        className='h-4 w-4 sm:h-5 sm:w-5'
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -61,7 +59,7 @@ const Navbar = ({ handleLogin }) => {
                     </svg>
                 </label>
                 <details className="dropdown">
-                    <summary className="btn m-1">Profile</summary>
+                    <summary className="btn m-1 scale-75 min-[350px]:btn-lg">Profile</summary>
                     <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
                         <li><a>Settings</a></li>
                         <li><a onClick={handleLogout}>Sign out</a></li>
