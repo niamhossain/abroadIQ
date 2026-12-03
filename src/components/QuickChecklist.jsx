@@ -5,7 +5,7 @@ const QuickChecklist = ({ handleSelect, select }) => {
         <div
             role="group"
             aria-label="Purpose"
-            className="relative grid grid-cols-2 w-64 rounded-full p-1 bg-base-100/70 border border-base-300"
+            className="relative grid grid-cols-2 w-64 rounded-full p-1 bg-base-100/70 border border-base-300 mx-auto mt-5"
         >
             {/* sliding thumb */}
             <span

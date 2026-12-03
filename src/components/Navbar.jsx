@@ -1,8 +1,16 @@
-import React from 'react';
+import { NavLink } from 'react-router-dom'
+
+const links = [
+    { to: '/', label: 'Home' },
+    { to: '/countries', label: 'Countries' },
+    { to: '/agencies', label: 'Agencies' },
+]
+
+const item = ({ isActive }) => (isActive ? 'menu-active' : '')
 
 const Navbar = ({ handleLogin }) => {
     const handleLogout = () => {
-        handleLogin(null, null);
+        handleLogin(null, null)
     }
     return (
         <nav className="navbar bg-base-100 shadow-sm">
@@ -14,20 +22,18 @@ const Navbar = ({ handleLogin }) => {
                     <ul
                         tabIndex={-1}
                         className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow">
-                        <li><a>Countries</a></li>
-                        <li>
-                            <a>Agencies</a>
-                        </li>
+                        {links.map((l) => (
+                            <li key={l.to}><NavLink to={l.to} end={l.to === '/'} className={item}>{l.label}</NavLink></li>
+                        ))}
                     </ul>
                 </div>
-                <a className="text-xs min-[350px]:text-base sm:text-xl xl:text-2xl"><span className='text-amber-600 ml-1  sm:ml-4'>Abroad</span><span className='text-indigo-400'>Checker</span></a>
+                <NavLink to="/" className="text-xs min-[350px]:text-base sm:text-xl xl:text-2xl"><span className='text-amber-600 ml-1  sm:ml-4'>Abroad</span><span className='text-indigo-400'>Checker</span></NavLink>
             </div>
             <div className="navbar-center hidden lg:flex">
-                <ul className="menu menu-horizontal px-1">
-                    <li><a>Countries</a></li>
-                    <li>
-                        <a>Agencies</a>
-                    </li>
+                <ul className="menu menu-horizontal px-1 gap-1">
+                    {links.map((l) => (
+                        <li key={l.to}><NavLink to={l.to} end={l.to === '/'} className={item}>{l.label}</NavLink></li>
+                    ))}
                 </ul>
             </div>
             <div className="navbar-end">
@@ -67,7 +73,7 @@ const Navbar = ({ handleLogin }) => {
                 </details>
             </div>
         </nav>
-    );
-};
+    )
+}
 
-export default Navbar;
+export default Navbar

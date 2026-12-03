@@ -1,40 +1,31 @@
 import { useState } from 'react'
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import './App.css'
 import Login from './components/Login'
-import Navbar from './components/Navbar';
-import HeroBanner from './components/HeroBanner';
-import QuickChecklist from './components/QuickChecklist';
-import Study from './components/Study';
-import Work from './components/Work';
+import Navbar from './components/Navbar'
+import Home from './pages/Home'
+import Countries from './pages/Countries'
+import Agencies from './pages/Agencies'
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [select, setSelect] = useState('Study');
-  const handleSelect = (data) => {
-    setSelect(data);
-  }
+  const [loggedIn, setLoggedIn] = useState(false)
 
   const handleLogin = (username, password) => {
-    if (username == "123@gmail.com" && password == "password") {
-      setLoggedIn(true);
-    }
-    else {
-      setLoggedIn(false);
-    }
+    setLoggedIn(username == '123@gmail.com' && password == 'password')
   }
+
+  if (!loggedIn) return <Login handleLogin={handleLogin} />
+
   return (
-    <>
-      {loggedIn ?
-        <>
-          <Navbar handleLogin={handleLogin}></Navbar>
-          <HeroBanner></HeroBanner>
-          <QuickChecklist handleSelect={handleSelect} select={select}></QuickChecklist>
-          {select == "Study" ? <Study></Study> : <Work></Work>}
-        </>
-        :
-        <Login handleLogin={handleLogin}></Login>
-      }
-    </>
+    <HashRouter>
+      <Navbar handleLogin={handleLogin} />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/countries" element={<Countries />} />
+        <Route path="/agencies" element={<Agencies />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </HashRouter>
   )
 }
 
