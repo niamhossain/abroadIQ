@@ -1,32 +1,36 @@
-import { living, studyCost, usd } from '../data/countries'
+import { useLang } from '../context/LanguageContext'
+import { bdt, living, studyCost, toBanglaDigits } from '../data/countries'
 
 const AGENCIES = [
-    { name: '[AGENCY NAME]', dist: '[X km]' },
-    { name: '[AGENCY NAME]', dist: '[X km]' },
-    { name: '[AGENCY NAME]', dist: '[X km]' },
+    { name: { en: '[AGENCY NAME]', bn: '[এজেন্সির নাম]' }, dist: { en: '[X km]', bn: '[X কিমি]' } },
+    { name: { en: '[AGENCY NAME]', bn: '[এজেন্সির নাম]' }, dist: { en: '[X km]', bn: '[X কিমি]' } },
+    { name: { en: '[AGENCY NAME]', bn: '[এজেন্সির নাম]' }, dist: { en: '[X km]', bn: '[X কিমি]' } },
 ]
 
 const CountryDetail = ({ c, mode }) => {
+    const { lang, t } = useLang()
     const study = mode === 'study'
     const parts = [
-        ...(study ? [{ label: 'Tuition', amt: c.tuition, bar: 'bg-accent' }] : []),
-        { label: 'Rent', amt: c.rent, bar: 'bg-secondary' },
-        { label: 'Food', amt: c.food, bar: 'bg-accent' },
-        { label: 'Transport', amt: c.transport, bar: 'bg-info' },
-        { label: 'Other', amt: c.other, bar: 'bg-warning' },
+        ...(study ? [{ label: t.tuition, amt: c.tuition, bar: 'bg-accent' }] : []),
+        { label: t.rent, amt: c.rent, bar: 'bg-secondary' },
+        { label: t.food, amt: c.food, bar: 'bg-accent' },
+        { label: t.transport, amt: c.transport, bar: 'bg-info' },
+        { label: t.other, amt: c.other, bar: 'bg-warning' },
     ]
     const total = study ? studyCost(c) : living(c)
     const coverage = Math.min(100, Math.round((c.partTime * 12 / living(c)) * 100))
+    const hrsDisplay = lang === 'bn' ? toBanglaDigits(c.hrs) : c.hrs
+    const covDisplay = lang === 'bn' ? toBanglaDigits(coverage) : coverage
 
     return (
         <aside className="card bg-base-100 shadow-sm p-6 flex flex-col gap-5 lg:sticky lg:top-4">
             <div>
-                <h3 className="text-3xl font-bold">{c.name}</h3>
-                <p className="text-sm opacity-70">{c.note}</p>
+                <h3 className="text-3xl font-bold">{c.name[lang]}</h3>
+                <p className="text-sm opacity-70">{c.note[lang]}</p>
             </div>
 
             <div>
-                <h4 className="font-bold mb-2">{study ? 'Yearly cost breakdown' : 'Yearly living costs'}</h4>
+                <h4 className="font-bold mb-2">{study ? t.yearlyCost : t.yearlyLiving}</h4>
                 <div className="flex h-3.5 rounded-full overflow-hidden gap-0.5 bg-base-200">
                     {parts.map((p) => (
                         <div key={p.label} className={p.bar} style={{ flex: `${p.amt} 1 0` }} />
@@ -39,51 +43,55 @@ const CountryDetail = ({ c, mode }) => {
                                 <span className={`w-2.5 h-2.5 rounded-sm ${p.bar}`} />
                                 {p.label}
                             </span>
-                            <b>{usd(p.amt)}</b>
+                            <b>{bdt(p.amt, lang)}</b>
                         </li>
                     ))}
                     <li className="flex justify-between border-t border-base-300 pt-2 text-base">
-                        <b>Total / year</b>
-                        <b>{usd(total)}</b>
+                        <b>{t.totalYear}</b>
+                        <b>{bdt(total, lang)}</b>
                     </li>
                 </ul>
             </div>
 
             <div className="rounded-box bg-success/20 p-5">
                 <div className="text-xs font-bold tracking-wide">
-                    {study ? 'EARNING POTENTIAL (PART-TIME)' : 'EARNING POTENTIAL (FULL-TIME)'}
+                    {study ? t.earningPartTime : t.earningFullTime}
                 </div>
                 <div className="text-3xl font-bold my-1">
-                    {study ? `~${usd(c.partTime)} / month` : `~${usd(c.salary)} / year`}
+                    {study ? `~${bdt(c.partTime, lang)} ${t.perMonth}` : `~${bdt(c.salary, lang)} ${t.perYear}`}
                 </div>
                 <p className="text-sm">
                     {study
-                        ? `Part-time, up to about ${c.hrs} hrs a week. Could cover ~${coverage}% of living costs over a year.`
-                        : `Before tax. About ${usd(Math.max(0, c.salary - living(c)))} left after living costs.`}
+                        ? lang === 'bn'
+                            ? `পার্ট-টাইম, সপ্তাহে প্রায় ${hrsDisplay} ঘণ্টা পর্যন্ত। বছরে জীবনযাত্রার খরচের ~${covDisplay}% পর্যন্ত মেটাতে পারে।`
+                            : `Part-time, up to about ${hrsDisplay} hrs a week. Could cover ~${covDisplay}% of living costs over a year.`
+                        : lang === 'bn'
+                            ? `কর দেওয়ার আগে। জীবনযাত্রার খরচ বাদে বছরে প্রায় ${bdt(Math.max(0, c.salary - living(c)), lang)} সঞ্চয় থাকতে পারে।`
+                            : `Before tax. About ${bdt(Math.max(0, c.salary - living(c)), lang)} left after living costs.`}
                 </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
                 <div className="bg-base-200 rounded-box p-3">
-                    <div className="text-xs opacity-70">{study ? 'Student visa fee' : 'Work route'}</div>
-                    <div className="font-semibold">{study ? `~${usd(c.visa)}` : c.workVisa}</div>
+                    <div className="text-xs opacity-70">{study ? t.studentVisaFee : t.workRoute}</div>
+                    <div className="font-semibold">{study ? `~${bdt(c.visa, lang)}` : c.workVisa[lang]}</div>
                 </div>
                 <div className="bg-base-200 rounded-box p-3">
-                    <div className="text-xs opacity-70">Main intake</div>
-                    <div className="font-semibold">{c.intake}</div>
+                    <div className="text-xs opacity-70">{t.mainIntake}</div>
+                    <div className="font-semibold">{c.intake[lang]}</div>
                 </div>
             </div>
 
             <div id="agencies">
-                <h4 className="font-bold mb-2">Agencies near you</h4>
+                <h4 className="font-bold mb-2">{t.agenciesNearYou}</h4>
                 <ul className="space-y-2">
                     {AGENCIES.map((a, i) => (
                         <li key={i} className="flex justify-between items-center border border-base-300 rounded-box px-3 py-2">
                             <div>
-                                <div className="font-semibold">{a.name}</div>
-                                <div className="text-xs opacity-70">{a.dist} away</div>
+                                <div className="font-semibold">{a.name[lang]}</div>
+                                <div className="text-xs opacity-70">{a.dist[lang]} {t.away}</div>
                             </div>
-                            <button className="btn btn-sm btn-ghost">Contact</button>
+                            <button className="btn btn-sm btn-ghost">{t.contact}</button>
                         </li>
                     ))}
                 </ul>

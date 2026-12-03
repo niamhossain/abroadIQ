@@ -1,21 +1,7 @@
 import { useState } from 'react'
-import { COUNTRIES, REGIONS, studyCost, usd } from '../data/countries'
+import { useLang } from '../context/LanguageContext'
+import { bdt, COUNTRIES, REGIONS, studyCost, toBanglaDigits } from '../data/countries'
 import CountryDetail from './CountryDetail'
-
-const BUDGETS = {
-    study: [
-        { id: 'any', label: 'Any budget' },
-        { id: 'low', label: 'Under $12k', max: 12000 },
-        { id: 'mid', label: '$12k to $20k', min: 12000, max: 20000 },
-        { id: 'high', label: 'Over $20k', min: 20000 },
-    ],
-    work: [
-        { id: 'any', label: 'Any salary' },
-        { id: 'low', label: 'Under $30k', max: 30000 },
-        { id: 'mid', label: '$30k to $50k', min: 30000, max: 50000 },
-        { id: 'high', label: 'Over $50k', min: 50000 },
-    ],
-}
 
 const Chip = ({ active, onClick, children }) => (
     <button
@@ -27,15 +13,30 @@ const Chip = ({ active, onClick, children }) => (
     </button>
 )
 
-// mode: 'study' | 'work'. Remounts when you switch tabs, so filters reset.
 const Explorer = ({ mode }) => {
+    const { lang, t } = useLang()
     const study = mode === 'study'
     const [region, setRegion] = useState('All')
     const [budget, setBudget] = useState('any')
     const [selId, setSelId] = useState('de')
 
+    const budgets = {
+        study: [
+            { id: 'any', label: t.anyBudget },
+            { id: 'low', label: `${t.under} ${bdt(12000, lang)}`, max: 12000 },
+            { id: 'mid', label: `${bdt(12000, lang)} ${t.to} ${bdt(20000, lang)}`, min: 12000, max: 20000 },
+            { id: 'high', label: `${t.over} ${bdt(20000, lang)}`, min: 20000 },
+        ],
+        work: [
+            { id: 'any', label: t.anySalary },
+            { id: 'low', label: `${t.under} ${bdt(30000, lang)}`, max: 30000 },
+            { id: 'mid', label: `${bdt(30000, lang)} ${t.to} ${bdt(50000, lang)}`, min: 30000, max: 50000 },
+            { id: 'high', label: `${t.over} ${bdt(50000, lang)}`, min: 50000 },
+        ],
+    }
+
     const value = (c) => (study ? studyCost(c) : c.salary)
-    const range = BUDGETS[mode].find((b) => b.id === budget)
+    const range = budgets[mode].find((b) => b.id === budget)
     const list = COUNTRIES.filter((c) => {
         const v = value(c)
         return (
@@ -46,20 +47,22 @@ const Explorer = ({ mode }) => {
     })
     const selected = list.find((c) => c.id === selId)
 
+    const countDisplay = lang === 'bn' ? toBanglaDigits(list.length) : list.length
+
     return (
         <section id="explore" className="max-w-6xl mx-auto px-4 py-14">
-            <h2 className="text-3xl font-bold">Explore countries</h2>
+            <h2 className="text-3xl font-bold">{t.exploreTitle}</h2>
             <p className="opacity-70 mb-6">
-                {list.length} match. Click a card for the full breakdown. Figures are sample data.
+                {countDisplay} {t.matchText}
             </p>
 
             <div className="flex flex-wrap gap-2 mb-3">
                 {REGIONS.map((r) => (
-                    <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{r}</Chip>
+                    <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{t.regions[r]}</Chip>
                 ))}
             </div>
             <div className="flex flex-wrap gap-2 mb-8">
-                {BUDGETS[mode].map((b) => (
+                {budgets[mode].map((b) => (
                     <Chip key={b.id} active={budget === b.id} onClick={() => setBudget(b.id)}>{b.label}</Chip>
                 ))}
             </div>
@@ -77,17 +80,17 @@ const Explorer = ({ mode }) => {
                                 ${selId === c.id ? 'bg-accent text-primary-content' : 'bg-base-200'}`}>
                                 {c.code}
                             </div>
-                            <div className="text-xl font-bold">{c.name}</div>
-                            <div className="text-sm opacity-70">{c.region} · {c.lang}</div>
+                            <div className="text-xl font-bold">{c.name[lang]}</div>
+                            <div className="text-sm opacity-70">{t.regions[c.region]} · {c.lang[lang]}</div>
                             <div>
-                                <b>~{usd(value(c))}</b>{' '}
-                                <span className="opacity-70 text-sm">{study ? '/ year to study' : '/ year salary'}</span>
+                                <b>~{bdt(value(c), lang)}</b>{' '}
+                                <span className="opacity-70 text-sm">{study ? t.perYearStudy : t.perYearSalary}</span>
                             </div>
                         </button>
                     ))}
                     {list.length === 0 && (
                         <div className="col-span-full card bg-base-100 p-8 opacity-70">
-                            No match yet. Try a wider range or another region.
+                            {t.noMatch}
                         </div>
                     )}
                 </div>
