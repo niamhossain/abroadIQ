@@ -53,7 +53,7 @@ const Navbar = ({ handleLogin }) => {
 
                 <NavLink to="/" className="text-base sm:text-xl xl:text-2xl font-bold whitespace-nowrap">
                     <span className="text-amber-600">Abroad</span>
-                    <span className="text-indigo-400">Checker</span>
+                    <span className="text-indigo-400">IQ</span>
                 </NavLink>
             </div>
 
