@@ -1,14 +1,13 @@
+import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
+import { AGENCIES } from '../data/agencies'
 import { bdt, living, studyCost, toBanglaDigits } from '../data/countries'
-
-const AGENCIES = [
-    { name: { en: '[AGENCY NAME]', bn: '[এজেন্সির নাম]' }, dist: { en: '[X km]', bn: '[X কিমি]' } },
-    { name: { en: '[AGENCY NAME]', bn: '[এজেন্সির নাম]' }, dist: { en: '[X km]', bn: '[X কিমি]' } },
-    { name: { en: '[AGENCY NAME]', bn: '[এজেন্সির নাম]' }, dist: { en: '[X km]', bn: '[X কিমি]' } },
-]
+import AgencyContactModal from './AgencyContactModal'
 
 const CountryDetail = ({ c, mode }) => {
     const { lang, t } = useLang()
+    const [selectedAgency, setSelectedAgency] = useState(null)
+
     const study = mode === 'study'
     const parts = [
         ...(study ? [{ label: t.tuition, amt: c.tuition, bar: 'bg-accent' }] : []),
@@ -21,6 +20,9 @@ const CountryDetail = ({ c, mode }) => {
     const coverage = Math.min(100, Math.round((c.partTime * 12 / living(c)) * 100))
     const hrsDisplay = lang === 'bn' ? toBanglaDigits(c.hrs) : c.hrs
     const covDisplay = lang === 'bn' ? toBanglaDigits(coverage) : coverage
+
+    const matchedAgencies = AGENCIES.filter((a) => a.countries.includes(c.id))
+    const nearbyAgencies = matchedAgencies.length > 0 ? matchedAgencies : AGENCIES.slice(0, 3)
 
     return (
         <aside className="card bg-base-100 shadow-sm p-6 flex flex-col gap-5 lg:sticky lg:top-4">
@@ -85,17 +87,25 @@ const CountryDetail = ({ c, mode }) => {
             <div id="agencies">
                 <h4 className="font-bold mb-2">{t.agenciesNearYou}</h4>
                 <ul className="space-y-2">
-                    {AGENCIES.map((a, i) => (
-                        <li key={i} className="flex justify-between items-center border border-base-300 rounded-box px-3 py-2">
+                    {nearbyAgencies.map((a) => (
+                        <li key={a.id} className="flex justify-between items-center border border-base-300 rounded-box px-3 py-2">
                             <div>
                                 <div className="font-semibold">{a.name[lang]}</div>
                                 <div className="text-xs opacity-70">{a.dist[lang]} {t.away}</div>
                             </div>
-                            <button className="btn btn-sm btn-ghost">{t.contact}</button>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedAgency(a)}
+                                className="btn btn-sm btn-ghost text-primary"
+                            >
+                                {t.contact}
+                            </button>
                         </li>
                     ))}
                 </ul>
             </div>
+
+            <AgencyContactModal agency={selectedAgency} onClose={() => setSelectedAgency(null)} />
         </aside>
     )
 }

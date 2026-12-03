@@ -1,12 +1,95 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import GetReport from '../components/GetReport'
 import HeroBanner from '../components/HeroBanner'
 import Study from '../components/Study'
 import Work from '../components/Work'
+import { useLang } from '../context/LanguageContext'
+
+const USER_PROFILE = {
+    name: 'Niam Hossain',
+    photo: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Niam',
+}
 
 const Home = () => {
+    const { t } = useLang()
+    const navigate = useNavigate()
     const [select, setSelect] = useState('Study')
+    const [activeTool, setActiveTool] = useState('dashboard')
+
+    if (activeTool === 'report') {
+        return <GetReport user={USER_PROFILE} onBack={() => setActiveTool('dashboard')} />
+    }
+
     return (
         <>
+            {/* Top-left User Photo & Name + Grid Options */}
+            <section className="max-w-6xl mx-auto px-3 sm:px-4 pt-6 sm:pt-8">
+                <div className="flex items-center gap-4 mb-6">
+                    <img
+                        src={USER_PROFILE.photo}
+                        alt={USER_PROFILE.name}
+                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-primary bg-base-200 object-cover"
+                    />
+                    <div>
+                        <p className="text-xs sm:text-sm opacity-70">{t.welcomeBack}</p>
+                        <h2 className="text-xl sm:text-2xl font-bold">{USER_PROFILE.name}</h2>
+                        <p className="text-xs sm:text-sm opacity-70 hidden sm:block">{t.dashboardSub}</p>
+                    </div>
+                </div>
+
+                {/* Grid Layout with Icons */}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <button
+                        type="button"
+                        onClick={() => setActiveTool('report')}
+                        className="card bg-base-100 border-2 border-primary/40 hover:border-primary shadow-sm hover:shadow-md transition p-5 text-left flex-row items-center gap-4 cursor-pointer"
+                    >
+                        <div className="w-12 h-12 rounded-2xl bg-primary/15 text-primary grid place-items-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div className="font-bold text-lg">{t.getReport}</div>
+                            <div className="text-xs opacity-70">{t.getReportDesc}</div>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => navigate('/agencies')}
+                        className="card bg-base-100 border-2 border-base-300 hover:border-secondary shadow-sm hover:shadow-md transition p-5 text-left flex-row items-center gap-4 cursor-pointer"
+                    >
+                        <div className="w-12 h-12 rounded-2xl bg-secondary/15 text-secondary grid place-items-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div className="font-bold text-lg">{t.findAgenciesCard}</div>
+                            <div className="text-xs opacity-70">{t.findAgenciesDesc}</div>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => navigate('/countries')}
+                        className="card bg-base-100 border-2 border-base-300 hover:border-accent shadow-sm hover:shadow-md transition p-5 text-left flex-row items-center gap-4 cursor-pointer"
+                    >
+                        <div className="w-12 h-12 rounded-2xl bg-accent/25 text-base-content grid place-items-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div className="font-bold text-lg">{t.exploreCountriesCard}</div>
+                            <div className="text-xs opacity-70">{t.exploreCountriesDesc}</div>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
             <HeroBanner select={select} handleSelect={setSelect} />
             {select === 'Study' ? <Study /> : <Work />}
         </>

@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AgencyContactModal from '../components/AgencyContactModal'
 import HoverCard from '../components/HoverCard'
 import { useLang } from '../context/LanguageContext'
 import { AGENCIES } from '../data/agencies'
-import { COUNTRIES } from '../data/countries'
+import { COUNTRIES, toBanglaDigits } from '../data/countries'
 
 const Agencies = () => {
     const { lang, t } = useLang()
     const [country, setCountry] = useState('all')
+    const [selectedAgency, setSelectedAgency] = useState(null)
+
     const list = AGENCIES.filter((a) => country === 'all' || a.countries.includes(country))
     const nameOf = (id) => COUNTRIES.find((c) => c.id === id)?.name[lang]
 
@@ -30,38 +33,74 @@ const Agencies = () => {
                 ))}
             </div>
 
-            <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(260px,1fr))] items-start">
-                {list.map((a) => (
-                    <HoverCard
-                        key={a.id}
-                        front={
-                            <>
-                                <div className="w-12 h-12 rounded-full bg-secondary text-secondary-content grid place-items-center font-bold text-lg">
-                                    {a.name.en.replace(/[^A-Za-z]/g, '').charAt(0) || 'A'}
-                                </div>
-                                <div className="text-xl font-bold">{a.name[lang]}</div>
-                                <div className="text-sm opacity-70">{a.area[lang]} · {a.dist[lang]} {t.away}</div>
-                            </>
-                        }
-                        back={
-                            <>
-                                <div>
-                                    <div className="text-xs opacity-70 mb-1">{t.services}</div>
-                                    <div className="flex flex-wrap gap-1">
-                                        {a.services[lang].map((s) => <span key={s} className="badge badge-outline">{s}</span>)}
+            <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start">
+                {list.map((a) => {
+                    const ratingStr = lang === 'bn' ? toBanglaDigits(a.rating) : a.rating
+                    const posRevStr = lang === 'bn' ? toBanglaDigits(a.positiveReviews) : a.positiveReviews
+                    const totRevStr = lang === 'bn' ? toBanglaDigits(a.totalReviews) : a.totalReviews
+
+                    return (
+                        <HoverCard
+                            key={a.id}
+                            front={
+                                <>
+                                    <div className="flex justify-between items-center">
+                                        <div className="w-12 h-12 rounded-full bg-secondary text-secondary-content grid place-items-center font-bold text-lg">
+                                            {a.name.en.replace(/[^A-Za-z]/g, '').charAt(0) || 'A'}
+                                        </div>
+                                        {a.rating > 0 && (
+                                            <span className="badge badge-warning badge-sm font-bold">
+                                                ★ {ratingStr}/5 ({posRevStr}/{totRevStr})
+                                            </span>
+                                        )}
                                     </div>
-                                </div>
-                                <div>
-                                    <div className="text-xs opacity-70 mb-1">{t.helpsWith}</div>
-                                    <div className="text-sm font-semibold">{a.countries.map(nameOf).join(', ')}</div>
-                                </div>
-                                <button className="btn btn-primary btn-sm rounded-full">{t.contact}</button>
-                            </>
-                        }
-                    />
-                ))}
+                                    <div className="text-xl font-bold">{a.name[lang]}</div>
+                                    <div className="text-sm opacity-70">{a.area[lang]} · {a.dist[lang]} {t.away}</div>
+                                </>
+                            }
+                            back={
+                                <>
+                                    <div>
+                                        <div className="text-xs opacity-70 mb-1">{t.services}</div>
+                                        <div className="flex flex-wrap gap-1">
+                                            {a.services[lang].map((s) => <span key={s} className="badge badge-outline">{s}</span>)}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div className="text-xs opacity-70 mb-1">{t.helpsWith}</div>
+                                        <div className="text-sm font-semibold">{a.countries.map(nameOf).join(', ')}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-xs opacity-70 mb-1">{t.aiReviewOverview}</div>
+                                        {a.aiSummary ? (
+                                            <div className="space-y-1.5 text-xs">
+                                                <div className="p-2 rounded bg-success/15">
+                                                    <b className="text-success">{t.positiveLabel}:</b> {a.aiSummary.positive[lang]}
+                                                </div>
+                                                <div className="p-2 rounded bg-error/10">
+                                                    <b className="text-error">{t.negativeLabel}:</b> {a.aiSummary.negative[lang]}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-xs italic opacity-70">{t.noComments}</div>
+                                        )}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedAgency(a)}
+                                        className="btn btn-primary btn-sm rounded-full"
+                                    >
+                                        {t.contact}
+                                    </button>
+                                </>
+                            }
+                        />
+                    )
+                })}
                 {list.length === 0 && <div className="col-span-full card bg-base-100 p-8 opacity-70">{t.noAgencies}</div>}
             </div>
+
+            <AgencyContactModal agency={selectedAgency} onClose={() => setSelectedAgency(null)} />
         </main>
     )
 }
