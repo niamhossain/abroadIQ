@@ -62,7 +62,7 @@ const Agencies = () => {
                                         <div className="flex items-center gap-1">
                                             {a.rating > 0 && (
                                                 <span className="badge badge-warning badge-sm font-bold">
-                                                    ★ {num(a.rating)}/{num(5)} ({num(a.positiveReviews)}/{totalRev})
+                                                    ★ {num(a.rating)}/{num(5)} ({num(a.reviewCount.toLocaleString('en-US'))} {t.reviewsLabel})
                                                 </span>
                                             )}
                                             <button

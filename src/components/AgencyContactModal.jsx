@@ -41,7 +41,7 @@ const AgencyContactModal = ({ agency, onClose }) => {
                 {agency.rating > 0 && (
                     <div className="mt-3">
                         <span className="badge badge-warning font-bold">
-                            ★ {num(agency.rating)}/{num(5)} ({num(agency.positiveReviews)}/{totalRev} {t.reviewsLabel})
+                            ★ {num(agency.rating)}/{num(5)} ({num(agency.reviewCount.toLocaleString('en-US'))} {t.reviewsLabel})
                         </span>
                     </div>
                 )}

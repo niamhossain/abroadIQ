@@ -6,8 +6,7 @@ export const AGENCIES = [
         dist: { en: '1.8 km', bn: '১.৮ কিমি' },
         countries: ['de', 'hu'],
         rating: 4.43,
-        positiveReviews: 992,
-        totalReviews: { en: '1.2k', bn: '১.২ হাজার' },
+        reviewCount: 1200,
         contactInfo: {
             phone: '+880 17XX-XXXXXX',
             email: 'info@agency-demo1.com',
@@ -37,8 +36,7 @@ export const AGENCIES = [
         dist: { en: '3.2 km', bn: '৩.২ কিমি' },
         countries: ['ca', 'au'],
         rating: 4.61,
-        positiveReviews: 810,
-        totalReviews: { en: '950', bn: '৯৫০' },
+        reviewCount: 950,
         contactInfo: {
             phone: '+880 18XX-XXXXXX',
             email: 'contact@agency-demo2.com',
@@ -68,8 +66,7 @@ export const AGENCIES = [
         dist: { en: '4.5 km', bn: '৪.৫ কিমি' },
         countries: ['my', 'jp'],
         rating: 4.28,
-        positiveReviews: 415,
-        totalReviews: { en: '520', bn: '৫২০' },
+        reviewCount: 520,
         contactInfo: {
             phone: '+880 19XX-XXXXXX',
             email: 'support@agency-demo3.com',
@@ -99,8 +96,7 @@ export const AGENCIES = [
         dist: { en: '2.4 km', bn: '২.৪ কিমি' },
         countries: ['de', 'ca', 'au'],
         rating: 0,
-        positiveReviews: 0,
-        totalReviews: { en: '0', bn: '০' },
+        reviewCount: 0,
         contactInfo: {
             phone: '+880 16XX-XXXXXX',
             email: 'hello@agency-demo4.com',

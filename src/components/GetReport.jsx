@@ -332,8 +332,8 @@ const GetReport = ({ onBack, user }) => {
                                     <label
                                         key={doc.id}
                                         className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${isChecked
-                                                ? 'bg-primary/10 border-primary/40'
-                                                : 'bg-base-100 border-base-300'
+                                            ? 'bg-primary/10 border-primary/40'
+                                            : 'bg-base-100 border-base-300'
                                             }`}
                                     >
                                         <input
@@ -367,8 +367,8 @@ const GetReport = ({ onBack, user }) => {
                                                 <div className="text-xs opacity-70">{a.area[lang]} · {a.dist[lang]} {t.away}</div>
                                             </div>
                                             {a.rating > 0 && (
-                                                <span className="badge badge-warning font-bold">
-                                                    ★ {num(a.rating)}/{num(5)} ({num(a.positiveReviews)}/{totalRev} {t.reviewsLabel})
+                                                <span className="badge badge-warning badge-sm font-bold">
+                                                    ★ {num(a.rating)}/{num(5)} ({num(a.reviewCount.toLocaleString('en-US'))} {t.reviewsLabel})
                                                 </span>
                                             )}
                                         </div>
