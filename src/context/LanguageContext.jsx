@@ -71,6 +71,17 @@ const TEXT = {
         findAgenciesDesc: 'Browse verified agencies with ratings & review summaries',
         exploreCountriesCard: 'Explore Countries',
         exploreCountriesDesc: 'Compare tuition, living costs, and salary in Taka',
+        roadmapCard: 'Step-by-Step Guide',
+        roadmapCardDesc: 'Complete process from paper collection to air ticket (no agency needed)',
+        viewRoadmapBtn: 'Step-by-Step Roadmap (Paper to Flight)',
+        roadmapTitle: 'From-Scratch Step-by-Step Roadmap',
+        roadmapSub: 'Follow every stage from collecting papers in Bangladesh to booking your air ticket—no middleman required.',
+        selectCountryLabel: 'Select Destination Country',
+        estTimeLabel: 'Est. Time',
+        estOfficialCostLabel: 'Est. Official Cost',
+        completedLabel: 'Completed',
+        markDoneLabel: 'Mark Step Done',
+        doneBadgeLabel: 'Done',
         reportFormTitle: 'AI Career & Country Assessment',
         reportFormSub: 'Fill in your profile details so our AI can analyze the best destination for you.',
         biodataLabel: 'Biodata / Short Bio',
@@ -190,6 +201,17 @@ const TEXT = {
         findAgenciesDesc: 'রেটিং ও রিভিউ সারসংক্ষেপসহ বিশ্বস্ত এজেন্সি দেখুন',
         exploreCountriesCard: 'দেশসমূহ দেখুন',
         exploreCountriesDesc: 'টাকায় টিউশন ফি, থাকা-খাওয়ার খরচ ও বেতন তুলনা করুন',
+        roadmapCard: 'ধাপে ধাপে গাইড',
+        roadmapCardDesc: 'কাগজপত্র সংগ্রহ থেকে বিমান টিকিট পর্যন্ত সম্পূর্ণ প্রক্রিয়া (এজেন্সি ছাড়াই)',
+        viewRoadmapBtn: 'ধাপে ধাপে রোডম্যাপ (কাগজপত্র থেকে ফ্লাইট)',
+        roadmapTitle: 'শুরু থেকে শেষ পর্যন্ত ধাপে ধাপে রোডম্যাপ',
+        roadmapSub: 'বাংলাদেশে কাগজপত্র সংগ্রহ থেকে শুরু করে বিমানের টিকিট কাটা পর্যন্ত প্রতিটি ধাপ নিজেই জানুন।',
+        selectCountryLabel: 'গন্তব্য দেশ নির্বাচন করুন',
+        estTimeLabel: 'আনুমানিক সময়',
+        estOfficialCostLabel: 'সরকারি/দাপ্তরিক খরচ',
+        completedLabel: 'সম্পন্ন',
+        markDoneLabel: 'ধাপ সম্পন্ন চিহ্নিত করুন',
+        doneBadgeLabel: 'সম্পন্ন',
         reportFormTitle: 'এআই ক্যারিয়ার ও দেশ মূল্যায়ন',
         reportFormSub: 'আপনার তথ্য দিন যাতে আমাদের এআই আপনার জন্য সেরা দেশ বিশ্লেষণ করতে পারে।',
         biodataLabel: 'বায়োডাটা / সংক্ষিপ্ত পরিচিতি',
@@ -263,6 +285,13 @@ export const LanguageProvider = ({ children }) => {
             return []
         }
     })
+    const [completedSteps, setCompletedSteps] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('abroadiq_completed_steps')) || []
+        } catch {
+            return []
+        }
+    })
     const [preferredTrack, setPreferredTrack] = useState(() => {
         return localStorage.getItem('abroadiq_track') || 'Study'
     })
@@ -279,6 +308,10 @@ export const LanguageProvider = ({ children }) => {
     useEffect(() => {
         localStorage.setItem('abroadiq_saved_agencies', JSON.stringify(savedAgencies))
     }, [savedAgencies])
+
+    useEffect(() => {
+        localStorage.setItem('abroadiq_completed_steps', JSON.stringify(completedSteps))
+    }, [completedSteps])
 
     useEffect(() => {
         localStorage.setItem('abroadiq_track', preferredTrack)
@@ -298,6 +331,10 @@ export const LanguageProvider = ({ children }) => {
         setSavedAgencies((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
     }
 
+    const toggleStep = (stepId) => {
+        setCompletedSteps((prev) => (prev.includes(stepId) ? prev.filter((x) => x !== stepId) : [...prev, stepId]))
+    }
+
     return (
         <LanguageContext.Provider
             value={{
@@ -313,6 +350,8 @@ export const LanguageProvider = ({ children }) => {
                 toggleSaveCountry,
                 savedAgencies,
                 toggleSaveAgency,
+                completedSteps,
+                toggleStep,
                 preferredTrack,
                 setPreferredTrack,
             }}

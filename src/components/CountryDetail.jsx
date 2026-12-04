@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useLang } from '../context/LanguageContext'
 import { AGENCIES } from '../data/agencies'
-import { bdt, bdtRange, living, studyCost, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, living, studyCost } from '../data/countries'
 import AgencyContactModal from './AgencyContactModal'
+import RoadmapModal from './RoadmapModal'
 
 const CountryDetail = ({ c, mode }) => {
-    const { lang, t } = useLang()
+    const { lang, num, t } = useLang()
     const [selectedAgency, setSelectedAgency] = useState(null)
+    const [showRoadmap, setShowRoadmap] = useState(false)
 
     const study = mode === 'study'
     const parts = [
@@ -18,8 +20,6 @@ const CountryDetail = ({ c, mode }) => {
     ]
     const total = study ? studyCost(c) : living(c)
     const coverage = Math.min(100, Math.round((c.partTime * 12 / living(c)) * 100))
-    const hrsDisplay = lang === 'bn' ? toBanglaDigits(c.hrs) : c.hrs
-    const covDisplay = lang === 'bn' ? toBanglaDigits(coverage) : coverage
 
     const matchedAgencies = AGENCIES.filter((a) => a.countries.includes(c.id))
     const nearbyAgencies = matchedAgencies.length > 0 ? matchedAgencies : AGENCIES.slice(0, 3)
@@ -28,7 +28,14 @@ const CountryDetail = ({ c, mode }) => {
         <aside className="card bg-base-100 shadow-sm p-6 flex flex-col gap-5 lg:sticky lg:top-4">
             <div>
                 <h3 className="text-3xl font-bold">{c.name[lang]}</h3>
-                <p className="text-sm opacity-70">{c.note[lang]}</p>
+                <p className="text-sm opacity-70 mb-3">{c.note[lang]}</p>
+                <button
+                    type="button"
+                    onClick={() => setShowRoadmap(true)}
+                    className="btn btn-primary btn-sm rounded-full w-full"
+                >
+                    🧭 {t.viewRoadmapBtn}
+                </button>
             </div>
 
             <div>
@@ -74,8 +81,8 @@ const CountryDetail = ({ c, mode }) => {
                 <p className="text-sm">
                     {study
                         ? lang === 'bn'
-                            ? `পার্ট-টাইম, সপ্তাহে প্রায় ${hrsDisplay} ঘণ্টা পর্যন্ত। বছরে জীবনযাত্রার খরচের ~${covDisplay}% পর্যন্ত মেটাতে পারে।`
-                            : `Part-time, up to about ${hrsDisplay} hrs a week. Could cover ~${covDisplay}% of living costs over a year.`
+                            ? `পার্ট-টাইম, সপ্তাহে প্রায় ${num(c.hrs)} ঘণ্টা পর্যন্ত। বছরে জীবনযাত্রার খরচের ~${num(coverage)}% পর্যন্ত মেটাতে পারে।`
+                            : `Part-time, up to about ${num(c.hrs)} hrs a week. Could cover ~${num(coverage)}% of living costs over a year.`
                         : lang === 'bn'
                             ? `দক্ষতা ও অভিজ্ঞতা অনুযায়ী বেতন পরিবর্তিত হয়। প্রোফাইল অনুযায়ী নির্দিষ্ট হিসাব দেখতে Get Report ব্যবহার করুন।`
                             : `Varies by skill & experience. Use Get Report for a personalized estimate based on your profile.`}
@@ -115,6 +122,11 @@ const CountryDetail = ({ c, mode }) => {
             </div>
 
             <AgencyContactModal agency={selectedAgency} onClose={() => setSelectedAgency(null)} />
+            <RoadmapModal
+                initialCountryId={showRoadmap ? c.id : null}
+                initialMode={mode}
+                onClose={() => setShowRoadmap(false)}
+            />
         </aside>
     )
 }

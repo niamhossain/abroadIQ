@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import HoverCard from '../components/HoverCard'
+import RoadmapModal from '../components/RoadmapModal'
 import { useLang } from '../context/LanguageContext'
-import { bdt, bdtRange, COUNTRIES, toBanglaDigits } from '../data/countries'
+import { bdt, bdtRange, COUNTRIES } from '../data/countries'
 
 const Stat = ({ label, value }) => (
     <div className="bg-base-200 rounded-box p-3">
@@ -12,8 +13,9 @@ const Stat = ({ label, value }) => (
 )
 
 const Countries = () => {
-    const { lang, t, savedCountries, toggleSaveCountry } = useLang()
+    const { lang, num, t, savedCountries, toggleSaveCountry } = useLang()
     const [savedOnly, setSavedOnly] = useState(false)
+    const [roadmapCountryId, setRoadmapCountryId] = useState(null)
 
     const list = COUNTRIES.filter((c) => !savedOnly || savedCountries.includes(c.id))
 
@@ -30,7 +32,7 @@ const Countries = () => {
                     onClick={() => setSavedOnly((p) => !p)}
                     className={`btn btn-sm rounded-full ${savedOnly ? 'btn-accent' : 'btn-outline border-base-300 bg-base-100'}`}
                 >
-                    ♥ {t.savedOnly} ({lang === 'bn' ? toBanglaDigits(savedCountries.length) : savedCountries.length})
+                    ♥ {t.savedOnly} ({num(savedCountries.length)})
                 </button>
             </div>
             <p className="opacity-70 mb-8">{t.countriesSubtitle}</p>
@@ -72,7 +74,18 @@ const Countries = () => {
                                             <Stat label={t.mainIntake} value={c.intake[lang]} />
                                         </div>
                                     </div>
-                                    <Link to="/agencies" className="btn btn-primary btn-sm rounded-full">{t.findAgencies}</Link>
+                                    <div className="flex flex-col gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setRoadmapCountryId(c.id)}
+                                            className="btn btn-primary btn-sm rounded-full"
+                                        >
+                                            🧭 {t.viewRoadmapBtn}
+                                        </button>
+                                        <Link to="/agencies" className="btn btn-outline btn-sm rounded-full">
+                                            {t.findAgencies}
+                                        </Link>
+                                    </div>
                                 </>
                             }
                         />
@@ -80,6 +93,12 @@ const Countries = () => {
                 })}
                 {list.length === 0 && <div className="col-span-full card bg-base-100 p-8 opacity-70">{t.noMatch}</div>}
             </div>
+
+            <RoadmapModal
+                initialCountryId={roadmapCountryId}
+                initialMode="study"
+                onClose={() => setRoadmapCountryId(null)}
+            />
         </main>
     )
 }
