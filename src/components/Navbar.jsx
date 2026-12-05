@@ -23,7 +23,7 @@ const Navbar = ({ handleLogin }) => {
 
     return (
         <>
-            <nav className="navbar bg-base-100 shadow-sm px-2 sm:px-4">
+            <nav className="navbar bg-base-100 shadow-sm px-2 sm:px-4 py-0">
                 <div className="navbar-start gap-1">
                     <div className="dropdown">
                         <div tabIndex={0} role="button" className="btn btn-ghost btn-sm sm:btn-md lg:hidden px-2">
@@ -67,9 +67,13 @@ const Navbar = ({ handleLogin }) => {
                         </ul>
                     </div>
 
-                    <NavLink to="/" onClick={resetHome} className="text-base sm:text-xl xl:text-2xl font-bold whitespace-nowrap">
-                        <span className="text-amber-600">Abroad</span>
-                        <span className="text-indigo-400">IQ</span>
+                    <NavLink to="/" onClick={resetHome} className="flex items-center shrink-0 py-1">
+                        <img
+                            src={`${import.meta.env.BASE_URL}logo.png`}
+                            alt="AbroadIQ"
+                            className={`h-14 sm:h-16 xl:h-[76px] w-auto object-contain scale-125 origin-left transition ${!isLight ? 'brightness-0 invert' : ''
+                                }`}
+                        />
                     </NavLink>
                 </div>
 
